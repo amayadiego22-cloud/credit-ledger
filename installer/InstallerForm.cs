@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Credit Ledger Installer")]
 [assembly: AssemblyDescription("Offline installer for Credit Ledger / Contabilidad de créditos")]
 [assembly: AssemblyProduct("Credit Ledger")]
-[assembly: AssemblyVersion("0.22.14.0")]
-[assembly: AssemblyFileVersion("0.22.14.3")]
+[assembly: AssemblyVersion("0.22.28.0")]
+[assembly: AssemblyFileVersion("0.22.28.0")]
 
 namespace CreditLedgerSetup
 {
@@ -102,11 +102,11 @@ namespace CreditLedgerSetup
         }
         void Translate()
         {
-            subtitle.Text = T("Contabilidad de créditos · Instalador 0.22.14", "Credit tracking · Installer 0.22.14");
+            subtitle.Text = T("Contabilidad de créditos · Instalador " + InstallerEngine.Release, "Credit tracking · Installer " + InstallerEngine.Release);
             languageLabel.Text = T("Idioma", "Language");
             gameLabel.Text = T("Instalación del juego", "Game installation"); browse.Text = T("Elegir carpeta…", "Choose folder…");
             refresh.Text = T("Buscar de nuevo", "Search again"); remove.Text = T("Quitar el mod…", "Remove mod…");
-            footer.Text = T("NA · EU · ASIA   |   WoT 2.4.1.0 / 2.4.1.1   |   Sin descargas adicionales ni consola", "NA · EU · ASIA   |   WoT 2.4.1.0 / 2.4.1.1   |   No extra downloads or console");
+            footer.Text = T("NA · EU · ASIA   |   WoT " + InstallerEngine.SupportedClientsLabel + "   |   Sin descargas adicionales ni consola", "NA · EU · ASIA   |   WoT " + InstallerEngine.SupportedClientsLabel + "   |   No extra downloads or console");
             UpdateFlow(); UpdateSelection(); status.Text = T(statusEs ?? "", statusEn ?? "");
         }
         void UpdateFlow()
@@ -144,13 +144,13 @@ namespace CreditLedgerSetup
         void Browse(object sender, EventArgs e)
         {
             if (busy || completed) return;
-            using (var picker = new FolderBrowserDialog { Description = T("Elige la carpeta principal de World of Tanks (contiene version.xml).", "Choose the main World of Tanks folder (contains version.xml)."), ShowNewFolderButton = false })
+            using (var picker = new FolderBrowserDialog { Description = T("Elige la carpeta de World of Tanks de Steam o la que contiene version.xml.", "Choose the Steam World of Tanks folder or the folder containing version.xml."), ShowNewFolderButton = false })
             {
                 var current = games.SelectedItem as GameInstall; if (current != null) picker.SelectedPath = current.Root;
                 if (picker.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
-                    var game = InstallerEngine.Inspect(picker.SelectedPath);
+                    var game = InstallerEngine.InspectSelection(picker.SelectedPath);
                     for (int i = 0; i < games.Items.Count; i++) if (String.Equals(((GameInstall)games.Items[i]).Root, game.Root, StringComparison.OrdinalIgnoreCase)) { games.SelectedIndex = i; return; }
                     games.Items.Add(game); games.SelectedItem = game;
                     failed = false; UpdateFlow(); ShowStatus("Carpeta válida. Ya puedes instalar.", "Valid folder. You can install now.", false, false);
@@ -211,7 +211,7 @@ namespace CreditLedgerSetup
                 case "game_running": es = "Cierra WoT por completo y vuelve a pulsar el botón. No se ha cerrado tu juego."; en = "Close WoT completely and try again. Your game has not been closed for you."; break;
                 case "not_game": es = "Esta no es la carpeta principal de WoT. En Game Center usa Ajustes del juego → Mostrar en carpeta."; en = "This is not the main WoT folder. In Game Center use Game settings → Show in folder."; break;
                 case "unsupported_realm": es = "Elige WoT de Wargaming: NA, EU o ASIA. Esta edición no admite Blitz, Lesta ni el servidor de prueba."; en = "Choose Wargaming WoT: NA, EU or ASIA. This release does not support Blitz, Lesta or Common Test."; break;
-                case "unsupported_version": es = "Esta edición del mod es para WoT 2.4.1.0 / 2.4.1.1. Descarga una edición compatible con tu juego."; en = "This mod release supports WoT 2.4.1.0 / 2.4.1.1. Download a release matching your game."; break;
+                case "unsupported_version": es = "Esta edición del mod es para WoT " + InstallerEngine.SupportedClientsLabel + ". Descarga una edición compatible con tu juego."; en = "This mod release supports WoT " + InstallerEngine.SupportedClientsLabel + ". Download a release matching your game."; break;
                 case "paths_mismatch": es = "El juego no usa la carpeta de mods esperada. Actualiza o repara el cliente en Game Center y vuelve a intentar."; en = "The game does not use the expected mod folder. Update or repair it in Game Center and try again."; break;
                 case "linked_path": es = "Esta ruta contiene un enlace de carpetas. Elige una instalación sin enlaces para evitar cambiar otra ubicación."; en = "This path contains a folder link. Choose an installation without links to avoid changing another location."; break;
                 case "newer_version": es = "Ya tienes una edición más reciente del mod. Usa su instalador para evitar reemplazarla por una anterior."; en = "A newer mod release is installed. Use its installer to avoid replacing it with an older release."; break;

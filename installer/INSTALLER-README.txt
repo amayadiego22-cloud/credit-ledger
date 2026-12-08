@@ -1,14 +1,16 @@
-CREDIT LEDGER — INSTALLER 0.22.14
+CREDIT LEDGER — INSTALLER 0.22.28
 
 Windows 10 / 11. Wargaming World of Tanks PC: NA / EU / ASIA.
-Supported clients: 2.4.1.0 and 2.4.1.1.
+Supported clients: 2.4.1.0, 2.4.1.1, 2.4.2.0 and 2.4.2.1. Steam installations are detected.
 
 1. Close World of Tanks completely.
-2. Open CreditLedger-Setup-0.22.14.exe. Choose English in the top-right corner.
-3. Select your game installation and check the displayed folder.
+2. Open CreditLedger-Setup-0.22.28.exe. Choose English in the top-right corner.
+3. Select your game installation and check the displayed folder. Steam and
+   Wargaming Game Center are separate options if both are installed.
    If it is not listed, click Choose folder and select the main game folder
-   containing version.xml. Game Center → Game settings → Show in folder
-   opens the correct location.
+   containing version.xml. For Steam, right-click World of Tanks in your library
+   and choose Manage → Browse local files. You can select that folder.
+   In Game Center, choose Game settings → Show in folder.
 4. Click Install / Update. The progress bar shows the percentage and current
    installation stage. Wait for 100% and Installation complete!
 5. Click Finish to close the installer. You can now open the game;
@@ -60,8 +62,8 @@ New accounts start with a 100,000-credit goal. Existing saved goals are preserve
 The entire circle highlights on hover; click anywhere on the disk to expand.
 Use the Move handle to reposition it.
 
-Stable 0.22.14 release, without a beta label.
-Extract the ZIP and open CreditLedger-Setup-0.22.14.exe.
+Stable 0.22.28 release, without a beta label.
+Extract the ZIP and open CreditLedger-Setup-0.22.28.exe.
 
 DEFAULT GOAL
 Each new account and history period starts with an editable 100,000-credit goal from the current balance. Enter 0 to disable it for the current period.

@@ -12,6 +12,11 @@
         "Volver al widget": "Back to widget",
         "Arrastra para mover": "Drag to move",
         "Mover": "Move",
+        "Restablecer tama\u00f1o": "Reset size",
+        "Ajustar desde la esquina superior izquierda": "Resize from the top-left corner",
+        "Ajustar desde la esquina superior derecha": "Resize from the top-right corner",
+        "Ajustar desde la esquina inferior izquierda": "Resize from the bottom-left corner",
+        "Ajustar desde la esquina inferior derecha": "Resize from the bottom-right corner",
         "Meta": "Goal",
         "Arrastra el borde para mover": "Drag the edge to move",
         "Arrastra para mover el widget": "Drag to move the widget",
@@ -70,6 +75,11 @@
         "Desplazar historial": "Scroll battle history",
         "Modo de juego: Modo no identificado": "Game mode: Unknown mode",
         "Ingresos brutos": "Gross earnings",
+        "Resultado de este tanque": "This vehicle's result",
+        "Mostrar desglose del tanque": "Show vehicle breakdown",
+        "Ocultar desglose del tanque": "Hide vehicle breakdown",
+        "Desglose por tanque no disponible en este resultado.": "Per-vehicle breakdown is unavailable for this result.",
+        "Sin detalle del juego": "No game breakdown",
         "Reserva personal": "Personal reserve bonus",
         "Reserva del clan": "Clan reserve bonus",
         "Reparaciones": "Repairs",
@@ -83,6 +93,7 @@
         "Esperando un saldo sincronizado...": "Waiting for a synced balance...",
         "Saldo al iniciar el seguimiento": "Starting tracked balance",
         "Neto de batallas posteriores": "Net earnings from subsequent battles",
+        "Resultado de batalla listo": "Battle result ready",
         "Recompensas y abonos adicionales": "Rewards and other credits received",
         "Otros movimientos / por identificar": "Other / unidentified transactions",
         "Saldo actual conciliado": "Reconciled current balance",
@@ -121,7 +132,10 @@
         " cr\u00e9ditos.": " credits.",
         "Esperando el saldo actual para calcular el avance.": "Waiting for your current balance to calculate progress.",
         "Meta alcanzada.": "Goal reached.",
-        "\u00a1Meta alcanzada! \u00a1Buen trabajo!": "Goal reached! Well done!",
+        "Meta cumplida": "Goal reached",
+        "\u00a1Meta cumplida!": "Goal reached!",
+        "Pulsa para cerrar la felicitaci\u00f3n": "Click to dismiss the celebration",
+        "{amount} sobre la meta": "{amount} above goal",
         "Tu saldo est\u00e1 por debajo de la base de la meta.": "Your balance is below the goal's starting balance.",
         "Avance desde el saldo base de tu meta.": "Progress from your goal's starting balance.",
         "Faltan ": "Remaining: ",
@@ -259,6 +273,8 @@
         "Gran batalla": "Grand Battle",
         "L\u00ednea del frente": "Frontline",
         "Cazador de acero": "Steel Hunter",
+        "Cazador de acero · Pelotón": "Steel Hunter · Platoon",
+        "Señal negra": "Black Signal",
         "Misi\u00f3n de reconocimiento": "Recon Mission",
         "Topograf\u00eda": "Topography",
         "Asedio": "Onslaught",
@@ -327,8 +343,22 @@
         7:'Batalla de equipo', 9:'Modo de juego especial', 13:'Mapa global', 14:'Batalla de torneo', 15:'Torneo de clanes',
         18:'Dominaci\u00f3n', 19:'Cacer\u00eda de acero',
         20:'Escaramuza', 21:'Avance', 22:'Batalla clasificatoria', 24:'Gran batalla', 27:'L\u00ednea del frente',
-        29:'Cazador de acero', 37:'Misi\u00f3n de reconocimiento', 38:'Topograf\u00eda', 43:'Asedio', 44:'Entrada en calor',
-        49:'Asedio ligero', 101:'Torre oscura \u00b7 Normal', 102:'Torre oscura \u00b7 Dif\u00edcil', 103:'Torre oscura \u00b7 Pesadilla'};
+        29:'Cazador de acero', 30:'Cazador de acero \u00b7 Pelot\u00f3n', 37:'Misi\u00f3n de reconocimiento', 38:'Topograf\u00eda', 43:'Asedio', 44:'Entrada en calor',
+        49:'Asedio ligero', 101:'Torre oscura \u00b7 Normal', 102:'Torre oscura \u00b7 Dif\u00edcil', 103:'Torre oscura \u00b7 Pesadilla', 111:'Se\u00f1al negra'};
+    translations['Ingresos de batalla'] = 'Battle income';
+    translations['Gastos de batalla'] = 'Battle expenses';
+    translations['Resultado neto de batalla'] = 'Net battle result';
+    translations['Esperando el resultado de la batalla\u2026'] = 'Waiting for the battle result\u2026';
+    translations['Cierra las ventanas del juego para ver el conteo.'] = 'Close the game windows to see the credit count.';
+    translations['Calendario de créditos netos'] = 'Net credits calendar';
+    translations['Partidas y movimientos de créditos identificados de cada jornada.'] = 'Battles and identified credit transactions for each day.';
+    translations['Sin movimientos registrados en este mes.'] = 'No credit activity recorded this month.';
+    translations['Movimientos adicionales de la jornada'] = 'Other credit transactions for the day';
+    translations['Mes anterior'] = 'Previous month';
+    translations['Mes siguiente'] = 'Next month';
+    translations['Sin movimientos registrados'] = 'No recorded credit activity';
+    translations['Resultados pendientes'] = 'Pending results';
+    translations['{amount} cr\u00e9ditos netos'] = '{amount} net credits';
     var reverseTranslations = {}, translationKey;
     for (translationKey in translations) {
         if (translations.hasOwnProperty(translationKey)) { reverseTranslations[translations[translationKey]] = translationKey; }
@@ -339,7 +369,7 @@
         language: 'es', savedLanguage: 'es', languageLoaded: false, languagePending: null,
         languageRequestId: 0, languageAcceptedId: 0, languageTimer: null, languageFeedback: '', languageRetry: null,
         viewMode: 'widget', pendingViewMode: null, chosenViewMode: null, viewModeError: '',
-        celebration: null, celebrationTimer: null, celebrationAckTimer: null, celebrationWatchTimer: null,
+        celebration: null, celebrationAckTimer: null,
         celebrationWaitTimer: null, celebrationWaiting: null, celebrationSeen: {}, celebrationContext: null,
         pendingRefresh: false, draftDigits: '', draftMode: 'balance_growth',
         savedDigits: '', savedMode: 'balance_growth', invalid: '', selected: null,
@@ -350,23 +380,33 @@
         callbackId: null, pasteExpected: false, pasteSelection: null, rejectedRaw: null,
         domWait: null, startScheduled: false, engineReady: false, domReady: !!window.isDomBuilt,
         headerDrag: null, circleHovered: false, circleHideTimer: null, circleKeyboard: false,
+        resizeDrag: null, panelSizes: {}, panelSizesLoaded: false, panelSizeChange: null,
         nativeGeometry: '', announcedGeometry: '', windowPosition: null,
         lastClient: null, nativeVerified: false, sizingTimer: null,
         sizingAttempts: 0, sizingGeneration: 0,
         archiveOpen: false, archivePicker: null, archiveDay: null, archiveMode: 'all', archiveVehicle: 'all',
+        archiveCalendarMonth: null, archiveCalendarKey: null,
         archiveRequestId: 0, archiveRequest: null, archiveExpected: null, archiveSelection: null, archiveSelected: null,
         archiveTimer: null, archiveAttempts: 0, archiveFeedback: '', archiveContext: null, archiveModeGroups: [], archiveVehicleGroups: [],
         historySaved: null,
         historyPendingReset: false, historyConfirm: false, historyFeedback: '', historyGeneration: null
     };
     var root = document.getElementById('credit-ledger-view');
+    var battleFlow = {active:null, account:null, seen:{}, timer:null, ready:false,
+        checkAt:0, clearSince:null, displayGeneration:null};
+    // Ignore short returns to the garage between native results and rewards.
+    var battleClearDelay = 3000;
+    var battlePaintInterval = 40;
+    var battleTallyInterval = 200;
+    var battleStageDuration = {income:4000, pause:350, expense:3800, settled:2700};
     var nodes = {};
     var ids = ['language-es', 'language-en', 'language-status', 'language-retry', 'language-controls',
         'close', 'refresh', 'message', 'backend-error', 'net-label',
         'net-total', 'battle-count', 'goal-base', 'goal-base-status', 'balance', 'goal-remaining', 'goal-remaining-status', 'base-note',
         'target', 'target-up', 'target-down', 'save-goal', 'reset-goal', 'draft-status', 'input-error', 'progress-text', 'goal-title', 'goal-accumulated',
         'percent', 'meter', 'fill', 'remaining', 'estimate', 'goal-since',
-        'goal-progress', 'celebration-sparks', 'goal-celebration-sparks',
+        'goal-progress',
+        'widget-celebration-ack', 'goal-celebration-ack', 'goal-completion-status',
         'history-toggle', 'history-label', 'history-options', 'history-list', 'history-menu', 'gross', 'repair',
         'mode-toggle', 'mode-label', 'mode-icon', 'mode-options', 'mode-list', 'mode-menu',
         'vehicle-toggle', 'vehicle-label', 'vehicle-icon', 'vehicle-options', 'vehicle-list', 'vehicle-menu', 'vehicle-status', 'vehicle-retry',
@@ -375,12 +415,15 @@
         'history-confirm', 'history-cancel',
         'ammo', 'consumables', 'other', 'other-row', 'detail-net', 'history-empty', 'detail-rewards', 'detail-vehicles', 'detail-mode',
         'wallet-period', 'wallet-base', 'wallet-battles', 'wallet-external', 'wallet-other', 'wallet-total',
-        'rewards-list', 'content', 'window', 'drag-bar', 'details', 'back-widget',
+        'rewards-list', 'content', 'window', 'drag-bar', 'details', 'back-widget', 'details-caption', 'details-battle-flow',
         'widget', 'widget-drag-bar', 'widget-details', 'widget-close', 'widget-chart',
         'widget-percent', 'widget-progress', 'widget-status', 'widget-meter', 'widget-fill', 'widget-period', 'widget-balance',
-        'minimized', 'minimized-drag-bar', 'minimized-restore', 'minimized-move', 'minimized-target', 'minimized-goal-label',
+        'minimized', 'minimized-drag-bar', 'minimized-restore', 'minimized-move', 'minimized-target', 'minimized-goal-label', 'minimized-battle-flow',
         'archive-toggle', 'archive-chevron', 'archive-panel', 'archive-status', 'archive-filters', 'archive-count', 'archive-retry',
-        'archive-battles', 'archive-battle-options', 'archive-battle-list', 'archive-detail-title', 'archive-reserve-note', 'archive-extra',
+        'archive-calendar', 'archive-month-prev', 'archive-month-next', 'archive-month-label',
+        'archive-weekdays', 'archive-calendar-days', 'archive-calendar-empty',
+        'archive-battles', 'archive-battle-options', 'archive-battle-list', 'archive-detail-title', 'archive-vehicles', 'archive-reserve-note', 'archive-extra',
+        'archive-rewards', 'archive-reward-box', 'archive-reward-options', 'archive-reward-list',
         'archive-gross', 'archive-personal', 'archive-clan', 'archive-repair', 'archive-ammo', 'archive-consumables', 'archive-other', 'archive-net'];
     var archiveKinds = ['day', 'mode', 'vehicle'], archiveIndex, archivePart;
     for (archiveIndex = 0; archiveIndex < archiveKinds.length; archiveIndex += 1) {
@@ -392,6 +435,11 @@
     for (i = 0; i < ids.length; i += 1) {
         nodes[ids[i]] = document.getElementById('lc-' + ids[i]);
     }
+    var progressCircles = {
+        minimized:progressCircle(nodes.minimized, nodes['minimized-restore']),
+        widget:progressCircle(nodes['widget-close'], nodes['widget-close']),
+        details:progressCircle(nodes.close, nodes.close)
+    };
     var bridgeEngine = window.engine || null;
     var bridgeViewEnv = window.viewEnv || null;
     // Match the native Gameface bootstrap: DOM dimensions must be committed
@@ -435,17 +483,20 @@
         return {width:window.innerWidth || document.documentElement.clientWidth || 1100,
             height:window.innerHeight || document.documentElement.clientHeight || 850};
     }
-    function fitWindow(forceNative) {
-        var client = clientSize();
-        var widget = state.viewMode === 'widget';
-        var minimized = state.viewMode === 'minimized';
-        var width = minimized ? 184 : Math.max(280, Math.min(widget ? 624 : 1040, client.width - (widget ? 32 : 48)));
-        var height = minimized ? 144 : widget ? Math.max(156, Math.min(width < 480 ? 232 : 208, client.height - 32)) : Math.max(260, Math.min(976, client.height - 48));
-        var geometry = [state.viewMode, client.width, client.height, width, height].join(':');
-        var actual = nativeSize();
-        var nativeWindow = state.payload && state.payload.window;
-        var announcement;
-        renderViewMode();
+    function panelSize(client, mode, preferred) {
+        if (mode === 'minimized') { return {width:184,height:144}; }
+        var widget = mode === 'widget';
+        var margin = widget ? 32 : 48;
+        var maxWidth = Math.round(Math.min(8192, client.width, Math.max(280, client.width - margin)));
+        var maxHeight = Math.round(Math.min(8192, client.height, Math.max(260, client.height - margin)));
+        var minWidth = Math.min(maxWidth, preferred ? (widget ? 400 : 480) : 280);
+        var width = Math.round(Math.max(minWidth, Math.min(maxWidth, preferred ? preferred.width : (widget ? 624 : 1040))));
+        var compactHeight = width < 480 ? 232 : 208;
+        var minHeight = Math.min(maxHeight, widget ? compactHeight - 16 : 320);
+        var height = Math.round(Math.max(minHeight, Math.min(maxHeight, preferred ? preferred.height : (widget ? compactHeight : 976))));
+        return {width:width,height:height};
+    }
+    function applyPanelDimensions(width, height) {
         nodes.window.style.width = width + 'px';
         nodes.window.style.height = height + 'px';
         if (nativeView()) {
@@ -461,6 +512,21 @@
             document.body.style.width = '100%'; document.body.style.height = '100%';
             root.style.width = '100%'; root.style.height = '100%';
         }
+    }
+    function fitWindow(forceNative) {
+        if (state.resizeDrag) { return; }
+        var client = clientSize();
+        var size = panelSize(client, state.viewMode, state.panelSizes[state.viewMode]);
+        var width = size.width;
+        var height = size.height;
+        var geometry = [state.viewMode, client.width, client.height, width, height].join(':');
+        var actual = nativeSize();
+        var nativeWindow = state.payload && state.payload.window;
+        var change = state.panelSizeChange;
+        var announcement;
+        var args;
+        renderViewMode();
+        applyPanelDimensions(width, height);
         if (state.engineReady && nativeView() && (forceNative === true || state.nativeGeometry !== geometry ||
                 !sameSize(actual, width, height) || (nativeWindow && nativeWindow.ready && !sameSize(nativeWindow, width, height)))) {
             state.nativeGeometry = geometry;
@@ -471,16 +537,24 @@
         }
         state.nativeVerified = !!(nativeWindow && nativeWindow.ready && sameSize(actual, width, height) && sameSize(nativeWindow, width, height));
         announcement = [geometry, state.nativeVerified, actual.width, actual.height].join(':');
-        if (state.connected && nativeView() && state.announcedGeometry !== announcement) {
+        if (state.connected && nativeView() && (change || state.announcedGeometry !== announcement)) {
             state.announcedGeometry = announcement;
-            invoke('onLayoutReady', {clientWidth:client.width,clientHeight:client.height,width:width,height:height,
-                nativeWidth:actual.width,nativeHeight:actual.height,phase:state.nativeVerified ? 'verified' : 'requested',viewMode:state.viewMode});
+            args = {clientWidth:client.width,clientHeight:client.height,width:width,height:height,
+                nativeWidth:actual.width,nativeHeight:actual.height,phase:state.nativeVerified ? 'verified' : 'requested',
+                viewMode:state.viewMode,resizing:false};
+            if (change && change.mode === state.viewMode) {
+                args.sizePreference = change.preference;
+                if (change.position) { args.positionX = change.position.x; args.positionY = change.position.y; }
+                state.panelSizeChange = null;
+            }
+            invoke('onLayoutReady', args);
         } else if (!nativeView() && state.windowPosition) { movePreview(state.windowPosition.x, state.windowPosition.y); }
         fitSummaryGrid();
         updateScrollers();
         renderGoalCompletion();
     }
     function fitSummaryGrid() {
+        if (state.viewMode !== 'details') { return; }
         var summary = root.querySelector('.lc-summary');
         if (!summary || !summary.clientWidth) { return; }
         var cards = summary.querySelectorAll('.lc-stat');
@@ -500,24 +574,24 @@
         else { window.setTimeout(callback, 16); }
     }
     function queueNativeSizeCheck() {
-        if (state.disposed || !state.connected || !state.domReady || !nativeView() ||
+        if (state.disposed || state.resizeDrag || !state.connected || !state.domReady || !nativeView() ||
                 state.nativeVerified || state.sizingTimer !== null || state.sizingAttempts >= 32) { return; }
         state.sizingTimer = window.setTimeout(function () {
             state.sizingTimer = null;
-            if (state.disposed) { return; }
+            if (state.disposed || state.resizeDrag) { return; }
             state.sizingAttempts += 1;
             fitWindow();
             queueNativeSizeCheck();
         }, 250);
     }
     function settleNativeSize() {
-        if (state.disposed || !state.connected || !state.domReady || !nativeView()) { return; }
+        if (state.disposed || state.resizeDrag || !state.connected || !state.domReady || !nativeView()) { return; }
         state.sizingAttempts = 0;
         state.sizingGeneration += 1;
         var generation = state.sizingGeneration;
         var passes = 0;
         function reassert() {
-            if (state.disposed || generation !== state.sizingGeneration) { return; }
+            if (state.disposed || state.resizeDrag || generation !== state.sizingGeneration) { return; }
             fitWindow(true);
             passes += 1;
             if (passes < 3) { nextSizingFrame(reassert); }
@@ -529,7 +603,11 @@
     }
     function onNativeLoaded() { fitWindow(true); settleNativeSize(); }
     function onNativeTextureReady() { fitWindow(); queueNativeSizeCheck(); }
-    function onClientSizeChanged() { fitWindow(true); settleNativeSize(); }
+    function onClientSizeChanged() {
+        if (state.resizeDrag) { state.resizeDrag.client = clientSize(); return; }
+        fitWindow(true);
+        settleNativeSize();
+    }
     function movePreview(x, y) {
         var client = clientSize();
         var rect = nodes.window.getBoundingClientRect();
@@ -543,6 +621,112 @@
     function nativeMove(on) {
         // Wulf's own decorator uses GFViewEventProxy MOVE (16).
         bridgeViewEnv.handleViewEvent({__Type:'GFViewEventProxy',type:16,isMouseEvent:true,on:on});
+    }
+    function resizeCorner(handle) {
+        var corner = handle.getAttribute('data-corner');
+        return {left:corner.indexOf('left') !== -1,top:corner.indexOf('top') !== -1};
+    }
+    function currentPanelBounds() {
+        var rect = nodes.window.getBoundingClientRect();
+        var position = nativeView() ? state.payload && state.payload.panel_position_pixels : {x:rect.left,y:rect.top};
+        return {width:rect.width,height:rect.height,position:position};
+    }
+    function anchorPanelResize(bounds, corner, size) {
+        var position = bounds.position;
+        return position && {
+            x:position.x + (corner.left ? bounds.width - size.width : 0),
+            y:position.y + (corner.top ? bounds.height - size.height : 0)
+        };
+    }
+    function commitPanelSize(size, position) {
+        if (size) { state.panelSizes[state.viewMode] = size; }
+        else { delete state.panelSizes[state.viewMode]; }
+        if (nativeView()) {
+            state.panelSizeChange = {mode:state.viewMode,preference:size ? 'save' : 'reset',position:position};
+        } else if (position) { state.windowPosition = position; }
+        fitWindow();
+        state.sizingAttempts = 0;
+        queueNativeSizeCheck();
+    }
+    function startWindowResize(event) {
+        if (state.viewMode === 'minimized' || state.resizeDrag || (event.button !== undefined && event.button !== 0) ||
+                (nativeView() && !state.connected)) { return; }
+        event.preventDefault(); event.stopPropagation();
+        var bounds = currentPanelBounds();
+        var client = clientSize();
+        state.resizeDrag = {bounds:bounds,corner:resizeCorner(event.currentTarget),client:client,
+            x:event.clientX,y:event.clientY,size:bounds,painted:bounds,frameQueued:false};
+        setClass(nodes.window, 'lc-resizing', true);
+        renderGoalCompletion();
+        if (nativeView()) {
+            state.sizingGeneration += 1;
+            state.nativeVerified = false;
+            // Suppress intermediate native size echoes until the exact final commit.
+            state.announcedGeometry = '';
+            invoke('onLayoutReady', {clientWidth:client.width,clientHeight:client.height,
+                width:bounds.width,height:bounds.height,viewMode:state.viewMode,resizing:true});
+            if (typeof bridgeViewEnv.setTrackMouseOnStage === 'function') { bridgeViewEnv.setTrackMouseOnStage(true); }
+            if (typeof bridgeViewEnv.setEventHandled === 'function') { bridgeViewEnv.setEventHandled(); }
+        }
+    }
+    function updateWindowResize(event) {
+        var drag = state.resizeDrag;
+        if (!drag) { return; }
+        var dx = event.clientX - drag.x;
+        var dy = event.clientY - drag.y;
+        if (!isFinite(dx) || !isFinite(dy)) { return; }
+        var size = panelSize(drag.client, state.viewMode, {
+            width:drag.bounds.width + (drag.corner.left ? -dx : dx),
+            height:drag.bounds.height + (drag.corner.top ? -dy : dy)
+        });
+        if (drag.size.width === size.width && drag.size.height === size.height) { return; }
+        drag.size = size;
+        if (drag.frameQueued) { return; }
+        drag.frameQueued = true;
+        nextSizingFrame(function () {
+            if (state.disposed || state.resizeDrag !== drag) { return; }
+            drag.frameQueued = false;
+            var preview = drag.size;
+            if (preview.width === drag.painted.width && preview.height === drag.painted.height) { return; }
+            drag.painted = preview;
+            applyPanelDimensions(preview.width, preview.height);
+            if (nativeView()) { bridgeViewEnv.resizeViewPx(preview.width, preview.height); }
+            else {
+                var position = anchorPanelResize(drag.bounds, drag.corner, preview);
+                movePreview(position.x, position.y);
+            }
+            if (state.viewMode === 'details') {
+                fitSummaryGrid();
+                updateScrollers();
+            }
+        });
+    }
+    function finishWindowResize() {
+        var drag = state.resizeDrag;
+        if (!drag) { return; }
+        state.resizeDrag = null;
+        setClass(nodes.window, 'lc-resizing', false);
+        if (nativeView() && typeof bridgeViewEnv.setTrackMouseOnStage === 'function') {
+            try { bridgeViewEnv.setTrackMouseOnStage(false); } catch (ignore) { /* The native view may already be gone. */ }
+        }
+        if (state.disposed || !drag.size) { return; }
+        if (drag.size.width === drag.bounds.width && drag.size.height === drag.bounds.height) { fitWindow(); }
+        else { commitPanelSize(drag.size, anchorPanelResize(drag.bounds, drag.corner, drag.size)); }
+    }
+    function resizeFromKeyboard(event) {
+        var key = keyName(event);
+        var dx = key === 'ArrowRight' ? 24 : key === 'ArrowLeft' ? -24 : 0;
+        var dy = key === 'ArrowDown' ? 24 : key === 'ArrowUp' ? -24 : 0;
+        if ((!dx && !dy) || state.resizeDrag || (nativeView() && !state.connected)) { return; }
+        event.preventDefault(); event.stopPropagation();
+        var bounds = currentPanelBounds();
+        var corner = resizeCorner(event.currentTarget);
+        var size = panelSize(clientSize(), state.viewMode, {
+            width:bounds.width + (corner.left ? -dx : dx),height:bounds.height + (corner.top ? -dy : dy)
+        });
+        if (size.width !== bounds.width || size.height !== bounds.height) {
+            commitPanelSize(size, anchorPanelResize(bounds, corner, size));
+        }
     }
     function clearCircleHideTimer() {
         if (state.circleHideTimer !== null) { window.clearTimeout(state.circleHideTimer); state.circleHideTimer = null; }
@@ -571,7 +755,9 @@
         if ((event.button !== undefined && event.button !== 0) || inside(event.target, nodes.close) ||
                 inside(event.target, nodes['widget-close']) || inside(event.target, nodes['widget-details']) ||
                 inside(event.target, nodes['back-widget']) || inside(event.target, nodes['language-controls']) ||
-                inside(event.target, nodes['minimized-restore'])) { return; }
+                inside(event.target, nodes['minimized-restore']) || state.resizeDrag ||
+                inside(event.target, document.getElementById('lc-widget-reset-size')) ||
+                inside(event.target, document.getElementById('lc-details-reset-size'))) { return; }
         event.preventDefault(); event.stopPropagation();
         rect = nodes.window.getBoundingClientRect();
         state.headerDrag = {native:!!(bridgeViewEnv && typeof bridgeViewEnv.handleViewEvent === 'function'),
@@ -584,10 +770,12 @@
         }
     }
     function updateWindowMove(event) {
+        if (state.resizeDrag) { updateWindowResize(event); return; }
         var drag = state.headerDrag;
         if (drag && !drag.native) { movePreview(drag.left + event.clientX - drag.x, drag.top + event.clientY - drag.y); }
     }
     function stopWindowMove() {
+        finishWindowResize();
         var drag = state.headerDrag;
         state.headerDrag = null;
         renderCircleHandle();
@@ -856,7 +1044,7 @@
         colorNumber(node, amount === null ? null : -Math.abs(amount));
     }
     function setAmountParts(node, parts) {
-        var index, part, amount;
+        var index, part, amount, firstAmount = null;
         setText(node, '');
         setClass(node, 'lc-amount-line', true);
         for (index = 0; index < parts.length; index += 1) {
@@ -869,9 +1057,11 @@
                 amount.className = 'lc-amount';
                 setText(amount, part.signed ? signedText(part.value) : integerText(part.value));
                 colorNumber(amount, part.value);
+                if (!firstAmount) { firstAmount = amount; }
             }
             node.appendChild(amount);
         }
+        return firstAmount;
     }
     function percentText(value) {
         var text = (Math.round(value * 10) / 10).toFixed(1);
@@ -902,7 +1092,7 @@
         return {width:rect.width || nodes.window.offsetWidth || rect.right - rect.left,
             height:rect.height || nodes.window.offsetHeight || rect.bottom - rect.top};
     }
-    function completionSurfaceVisible() {
+    function completionSurfaceVisible(requireGoal) {
         var rect, viewport, nativeWindow = state.payload && state.payload.window;
         if (document.hidden === true || document.visibilityState === 'hidden' || state.pendingViewMode !== null) { return false; }
         if (state.payload && state.payload.view_mode !== state.viewMode) { return false; }
@@ -911,17 +1101,19 @@
             if (!state.nativeVerified || !nativeWindow || nativeWindow.ready !== true ||
                     !sameSize(nativeSize(), rect.width, rect.height) || !sameSize(nativeWindow, rect.width, rect.height)) { return false; }
         }
-        if (state.viewMode === 'widget') { return true; }
+        if (state.viewMode === 'widget' || state.viewMode === 'minimized') { return true; }
         if (state.viewMode !== 'details') { return false; }
+        if (requireGoal === false) { return true; }
         // Keep a completion pending while its goal is scrolled out of sight.
-        rect = nodes.remaining.getBoundingClientRect();
+        rect = nodes['goal-completion-status'].getBoundingClientRect();
         viewport = nodes.content.getBoundingClientRect();
-        return (rect.height || nodes.remaining.clientHeight || rect.bottom - rect.top) > 0 &&
+        return (rect.height || nodes['goal-completion-status'].clientHeight || rect.bottom - rect.top) > 0 &&
             rect.bottom > viewport.top + 4 && rect.top < viewport.bottom - 4;
     }
     function completionPresentationKey(event) {
         var payload = state.payload || {}, display = payload.completion_display, rect;
-        if (state.disposed || !state.connected || mutationPending() || state.viewModeError || state.localError || payload.error ||
+        if (state.disposed || !state.connected || state.resizeDrag || mutationPending() || state.viewModeError || state.localError || payload.error ||
+                battleFlowActive() ||
                 !completionReferenceMatches(event) || typeof event.id !== 'string' || !/^[0-9a-f]{32}$/.test(event.id) ||
                 !display || display.ready !== true || display.account_context !== payload.account_context ||
                 number(display.generation) === null || display.generation < 0 || Math.floor(display.generation) !== display.generation ||
@@ -930,40 +1122,24 @@
         return [event.account_context, event.id, display.generation, state.viewMode,
             Math.round(rect.width), Math.round(rect.height), state.nativeGeometry].join(':');
     }
-    function clearCompletionSparks() {
-        setText(nodes['celebration-sparks'], ''); show(nodes['celebration-sparks'], false);
-        setText(nodes['goal-celebration-sparks'], ''); show(nodes['goal-celebration-sparks'], false);
-    }
     function cancelGoalCompletion() {
-        if (state.celebrationTimer !== null) { window.clearTimeout(state.celebrationTimer); state.celebrationTimer = null; }
         if (state.celebrationAckTimer !== null) { window.clearTimeout(state.celebrationAckTimer); state.celebrationAckTimer = null; }
-        if (state.celebrationWatchTimer !== null) { window.clearTimeout(state.celebrationWatchTimer); state.celebrationWatchTimer = null; }
         if (state.celebrationWaitTimer !== null) { window.clearTimeout(state.celebrationWaitTimer); state.celebrationWaitTimer = null; }
         state.celebrationWaiting = null;
         state.celebration = null;
-        clearCompletionSparks();
+        setClass(nodes.window, 'lc-window-celebrating', false);
+        setClass(nodes.window, 'lc-completion-quiet', false);
+        setClass(nodes.minimized, 'lc-minimized-celebrating', false);
         setClass(nodes.widget, 'lc-widget-celebrating', false);
         setClass(nodes['goal-progress'], 'lc-goal-celebrating', false);
+        show(nodes['widget-celebration-ack'], false);
+        show(nodes['goal-celebration-ack'], false);
+        show(nodes['widget-status'], true);
+        show(nodes.remaining, true);
     }
     function reducedCompletionMotion() {
         try { return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
         catch (ignore) { return false; }
-    }
-    function createCompletionSparks(surface) {
-        var layer = surface === 'widget' ? nodes['celebration-sparks'] : nodes['goal-celebration-sparks'];
-        var burst, particle, group, index;
-        // Sixteen original particles; no frame loop, randomness or image assets.
-        for (group = 0; group < 2; group += 1) {
-            burst = document.createElement('div');
-            burst.className = 'lc-spark-burst' + (group === 1 ? ' lc-spark-burst-second' : '');
-            for (index = 0; index < 8; index += 1) {
-                particle = document.createElement('div');
-                particle.className = 'lc-spark lc-spark-' + index + (index % 3 === 0 ? ' lc-spark-warm' : '');
-                burst.appendChild(particle);
-            }
-            layer.appendChild(burst);
-        }
-        show(layer, true);
     }
     function acknowledgeGoalCompletion(event) {
         var model = window.model, command = model && model.onAcknowledgeGoalCompletion;
@@ -987,14 +1163,6 @@
             }
         }, 1000);
     }
-    function watchGoalCompletion() {
-        state.celebrationWatchTimer = window.setTimeout(function () {
-            state.celebrationWatchTimer = null;
-            if (!state.celebration || state.disposed) { return; }
-            renderGoalCompletion();
-            if (state.celebration) { watchGoalCompletion(); }
-        }, 200);
-    }
     function startGoalCompletion(waiting) {
         var event = state.payload && state.payload.goal_completion, current;
         if (!waiting || completionPresentationKey(event) !== waiting.key) { renderGoalCompletion(); return; }
@@ -1002,26 +1170,50 @@
             reset_generation:event.reset_generation, surface:state.viewMode, key:waiting.key,
             presentation_generation:state.payload.completion_display.generation};
         state.celebration = current;
-        if (!reducedCompletionMotion()) { createCompletionSparks(current.surface); }
-        state.celebrationTimer = window.setTimeout(function () {
-            var latest = state.payload && state.payload.goal_completion;
-            state.celebrationTimer = null;
-            if (state.celebration !== current || completionPresentationKey(latest) !== current.key) {
-                cancelGoalCompletion(); if (!state.disposed) { renderData(); } return;
-            }
-            // Acknowledge only after the full effect was visible in a stable garage.
-            state.celebrationSeen[current.account_context + ':' + current.id] = {
-                id:current.id, account_context:current.account_context, target:current.target,
-                reset_generation:current.reset_generation, presentation_generation:current.presentation_generation,
-                confirmed:false};
-            cancelGoalCompletion();
-            if (!state.disposed) {
-                renderData(); acknowledgeGoalCompletion(current);
-                if (!state.disposed && completionReferenceMatches(current)) { scheduleCompletionAcknowledgement(current); }
-            }
-        }, 2800);
-        watchGoalCompletion();
+        setClass(nodes.window, 'lc-completion-quiet', reducedCompletionMotion());
         renderGoalCompletion();
+    }
+    function dismissGoalCompletion() {
+        var current = state.celebration, latest = state.payload && state.payload.goal_completion;
+        if (!current || state.headerDrag || state.resizeDrag || completionPresentationKey(latest) !== current.key) { return false; }
+        state.celebrationSeen[current.account_context + ':' + current.id] = {
+            id:current.id, account_context:current.account_context, target:current.target,
+            reset_generation:current.reset_generation, presentation_generation:current.presentation_generation,
+            confirmed:false};
+        cancelGoalCompletion();
+        renderData();
+        acknowledgeGoalCompletion(current);
+        if (!state.disposed && completionReferenceMatches(current)) { scheduleCompletionAcknowledgement(current); }
+        return true;
+    }
+    function renderCompletionBanner(button, target) {
+        var excess = Math.max(0, number(currentGoal().current) - target);
+        var message = t('\u00a1Meta cumplida!');
+        var excessText = excess > 0 ? t('{amount} sobre la meta', {amount:signedText(excess)}) : '';
+        var label = button.querySelector('.lc-celebration-label');
+        var extra = button.querySelector('.lc-celebration-excess');
+        var hint = t('Pulsa para cerrar la felicitaci\u00f3n');
+        var description = message + (excessText ? ' ' + excessText + '.' : '') + ' ' + hint;
+        if (label.textContent !== message) { setText(label, message); }
+        if (extra.textContent !== excessText) { setText(extra, excessText); }
+        if (button.getAttribute('aria-label') !== description) {
+            button.setAttribute('aria-label', description);
+            button.setAttribute('title', hint);
+        }
+        show(button, true);
+    }
+    function renderMinimizedCompletion() {
+        var button = nodes['minimized-restore'];
+        var message = '\u2713 ' + t('Meta cumplida');
+        var hint = t('Pulsa para cerrar la felicitaci\u00f3n');
+        var description = t('\u00a1Meta cumplida!') + ' 100%. ' + hint;
+        if (nodes['minimized-goal-label'].textContent !== message) {
+            setText(nodes['minimized-goal-label'], message);
+        }
+        if (button.getAttribute('aria-label') !== description) {
+            button.setAttribute('aria-label', description);
+            button.setAttribute('title', hint);
+        }
     }
     function renderGoalCompletion() {
         var payload = state.payload || {}, event = payload.goal_completion, current = state.celebration;
@@ -1052,7 +1244,7 @@
         }
         if (!current && key !== null && !state.celebrationSeen[seenKey] && !state.celebrationWaiting) {
             waiting = {key:key}; state.celebrationWaiting = waiting;
-            // Garage space, native visibility and dimensions must settle before the full duration begins.
+            // Let native visibility and dimensions settle before showing the celebration.
             state.celebrationWaitTimer = window.setTimeout(function () {
                 state.celebrationWaitTimer = null;
                 if (state.celebrationWaiting !== waiting) { return; }
@@ -1063,10 +1255,19 @@
             if (restore) { renderWidget(); renderGoal(); }
             return;
         }
+        setClass(nodes.window, 'lc-window-celebrating', state.viewMode !== 'minimized');
+        setClass(nodes.minimized, 'lc-minimized-celebrating', state.viewMode === 'minimized');
         setClass(nodes.widget, 'lc-widget-celebrating', state.viewMode === 'widget');
         setClass(nodes['goal-progress'], 'lc-goal-celebrating', state.viewMode === 'details');
-        if (state.viewMode === 'widget') { setText(nodes['widget-status'], t('\u00a1Meta alcanzada! \u00a1Buen trabajo!')); }
-        else if (state.viewMode === 'details') { setText(nodes.remaining, t('\u00a1Meta alcanzada! \u00a1Buen trabajo!')); }
+        if (state.viewMode === 'widget') {
+            show(nodes['widget-status'], false);
+            renderCompletionBanner(nodes['widget-celebration-ack'], current.target);
+        } else if (state.viewMode === 'details') {
+            show(nodes.remaining, false);
+            renderCompletionBanner(nodes['goal-celebration-ack'], current.target);
+        } else {
+            renderMinimizedCompletion();
+        }
     }
     function validViewMode(mode) { return mode === 'widget' || mode === 'details' || mode === 'minimized'; }
     function renderViewMode() {
@@ -1090,7 +1291,9 @@
         disable(nodes['back-widget'], !state.connected);
         disable(nodes['minimized-restore'], !state.connected);
         disable(nodes['minimized-move'], !state.connected);
-        nodes['minimized-restore'].setAttribute('title', t(state.viewModeError || 'Mostrar contabilidad de cr\u00e9ditos'));
+        if (!state.celebration || state.celebration.surface !== 'minimized') {
+            nodes['minimized-restore'].setAttribute('title', t(state.viewModeError || 'Mostrar contabilidad de cr\u00e9ditos'));
+        }
     }
     function setViewMode(mode) {
         if (!state.connected || !validViewMode(mode) || mode === state.viewMode) { return; }
@@ -1114,13 +1317,317 @@
         settleNativeSize();
         renderData();
     }
+    function ownBattleFlow(event) {
+        var payload = state.payload || {};
+        return !!(event && ready() && typeof payload.account_context === 'string' &&
+            payload.account_context !== '' && event.account_context === payload.account_context &&
+            typeof event.id === 'string' && event.id.length > 0 && event.id.length <= 128);
+    }
+    function unseenBattleFlow(event) {
+        return ownBattleFlow(event) && !battleFlow.seen['battle:' + event.id];
+    }
+    function nextBattleFlow() {
+        var event = state.payload && state.payload.battle_movement;
+        return unseenBattleFlow(event) && number(event.gross) !== null && event.gross >= 0 &&
+            number(event.expenses) !== null && event.expenses >= 0 && number(event.net) !== null &&
+            event.gross - event.expenses === event.net ? event : null;
+    }
+    function pendingBattleFlow() {
+        var event = state.payload && state.payload.battle_movement_pending;
+        return unseenBattleFlow(event) ? event : null;
+    }
+    function battleFlowActive() {
+        return !!((battleFlow.active && ownBattleFlow(battleFlow.active.event) &&
+            battleFlow.active.stage !== 'settled') || nextBattleFlow() || pendingBattleFlow());
+    }
+    function sameBattleGoal(event, goal) {
+        return ownBattleFlow(event) && activeGoal(goal) && number(goal.target) > 0 &&
+            number(event.target) === number(goal.target) && event.reset_generation === resetGeneration(goal);
+    }
+    function canProjectBattleFlow(event, goal) {
+        return sameBattleGoal(event, goal) && number(event.start) !== null && number(event.end) !== null &&
+            event.end === number(goal.current) && event.start + event.net === event.end;
+    }
+    function battleDisplayedCurrent(goal) {
+        var flow = battleFlow.active, waiting = nextBattleFlow(), pending = pendingBattleFlow();
+        if (flow && flow.stage !== 'settled' && number(flow.value) !== null &&
+                canProjectBattleFlow(flow.event, goal)) { return flow.value; }
+        if (!flow && waiting && canProjectBattleFlow(waiting, goal)) { return waiting.start; }
+        if (!flow && pending && sameBattleGoal(pending, goal) && number(pending.start) !== null) { return pending.start; }
+        return number(goal.current);
+    }
+    function battleDisplayPercent(value, target) {
+        if (value === null || target === null || target <= 0) { return null; }
+        return Math.max(0, Math.min(value >= target ? 100 : 99.9, value * 100 / target));
+    }
+    function battleFlowLine() {
+        var flow = battleFlow.active, amount, label;
+        var display = state.payload && state.payload.completion_display;
+        if (display && display.covered === true && battleFlowActive()) {
+            return t('Cierra las ventanas del juego para ver el conteo.');
+        }
+        if (!flow || !ownBattleFlow(flow.event)) {
+            if (nextBattleFlow()) { return t('Resultado de batalla listo'); }
+            return pendingBattleFlow() ? t('Esperando el resultado de la batalla\u2026') : '';
+        }
+        if (flow.stage === 'settled' && state.celebration) { return ''; }
+        if (flow.stage === 'expense') { amount = flow.stageAmount; label = 'Gastos de batalla'; }
+        else if (flow.stage === 'settled') { amount = flow.event.net; label = 'Resultado neto de batalla'; }
+        else { amount = flow.stage === 'pause' ? flow.event.gross : flow.stageAmount; label = 'Ingresos de batalla'; }
+        return t(label) + ': ' + signedText(amount);
+    }
+    function battleTallyAmount(flow) {
+        if (flow.stage === 'settled') { return flow.event.net; }
+        return flow.stage === 'pause' ? flow.event.gross : flow.stageAmount;
+    }
+    function writeBattleTally() {
+        var flow = battleFlow.active, node, label;
+        if (state.viewMode === 'minimized') {
+            if (!flow || !battleFlowDisplay() || !ownBattleFlow(flow.event)) { return; }
+            node = nodes['minimized-battle-flow'];
+            label = signedText(battleTallyAmount(flow));
+            if (node.textContent !== label) {
+                setText(node, label, true);
+                setClass(node, 'lc-battle-flow-chip-long', label.length > 13);
+            }
+            return;
+        }
+        label = battleFlowLine();
+        node = state.viewMode === 'details' ? nodes['details-battle-flow'] : nodes['widget-status'];
+        if (label && node.textContent !== label) { setText(node, label, true); }
+    }
+    function renderBattleFlowIndicators() {
+        var flow = battleFlow.active;
+        var visible = !!(flow && battleFlowDisplay() && ownBattleFlow(flow.event) &&
+            !(flow.stage === 'settled' && state.celebration));
+        var expense = visible && flow.stage === 'expense';
+        var settled = visible && flow.stage === 'settled';
+        var sign = !visible ? 0 : settled ? flow.event.net : expense ? -flow.event.expenses : flow.event.gross;
+        var details = state.viewMode === 'details' && !!battleFlowLine();
+        var node = state.viewMode === 'minimized' ? nodes['minimized-battle-flow'] :
+            state.viewMode === 'details' ? nodes['details-battle-flow'] : nodes['widget-status'];
+        setClass(root, 'lc-battle-flow-positive', sign > 0);
+        setClass(root, 'lc-battle-flow-negative', sign < 0);
+        setClass(root, 'lc-battle-flow-moving', visible && !settled);
+        setClass(root, 'lc-battle-flow-income', visible && !settled && !expense);
+        setClass(root, 'lc-battle-flow-expense', expense);
+        show(nodes['minimized-battle-flow'], visible && state.viewMode === 'minimized');
+        show(nodes['details-battle-flow'], details);
+        show(nodes['details-caption'], !details);
+        var live = visible && !settled ? 'off' : 'polite';
+        if (node.getAttribute('aria-live') !== live) { node.setAttribute('aria-live', live); }
+        if (state.viewMode !== 'widget') { writeBattleTally(); }
+    }
+    function battleFlowDisplay() {
+        var payload = state.payload || {}, display = payload.completion_display;
+        return display && display.ready === true && display.covered !== true &&
+            display.account_context === payload.account_context ? display : null;
+    }
+    function pauseBattleFlow() {
+        battleFlow.ready = false;
+        battleFlow.checkAt = 0;
+        battleFlow.clearSince = null;
+        battleFlow.displayGeneration = null;
+        if (battleFlow.active) { battleFlow.active.tick = null; }
+    }
+    function battleFlowSurfaceReady(now) {
+        var display = battleFlowDisplay();
+        if (!display || state.resizeDrag || !completionSurfaceVisible(false)) {
+            pauseBattleFlow();
+            return false;
+        }
+        if (battleFlow.clearSince === null || battleFlow.displayGeneration !== display.generation) {
+            battleFlow.clearSince = now;
+            battleFlow.displayGeneration = display.generation;
+        }
+        return now - battleFlow.clearSince >= battleClearDelay;
+    }
+    function acknowledgeBattleFlow(event) {
+        var model = window.model, command = model && model.onAcknowledgeBattleMovement;
+        var args = {id:event.id, account_context:event.account_context};
+        try {
+            if (typeof command === 'function') { command.call(model, args); }
+            else if (command && typeof command.value === 'function') { command.value.call(command, args); }
+        } catch (ignore) { /* Showing the result is independent of account state. */ }
+    }
+    function settleBattleFlow(flow) {
+        flow.stage = 'settled';
+        flow.value = null;
+        flow.elapsed = 0;
+    }
+    function syncBattleFlow() {
+        var payload = state.payload || {}, event, flow, goal, display = battleFlowDisplay();
+        var context = payload.account_context || null;
+        if (context !== battleFlow.account) {
+            battleFlow.active = null;
+            battleFlow.seen = {};
+            battleFlow.account = context;
+            pauseBattleFlow();
+        }
+        if (!display || display.generation !== battleFlow.displayGeneration) { pauseBattleFlow(); }
+        if (battleFlow.active) {
+            if (battleFlow.active.value !== null && !canProjectBattleFlow(battleFlow.active.event, currentGoal())) {
+                battleFlow.active.value = null;
+            }
+            return;
+        }
+        if (state.disposed || !nextBattleFlow() || !battleFlowSurfaceReady(Date.now())) { return; }
+        event = nextBattleFlow();
+        if (!event) { return; }
+        goal = currentGoal();
+        flow = {event:event, value:canProjectBattleFlow(event, goal) ? event.start : null,
+            stage:event.gross > 0 ? 'income' : 'expense', stageAmount:0, elapsed:0, tick:null,
+            lastPaint:null, lastTextAt:0, lastTallyAt:0};
+        battleFlow.seen['battle:' + event.id] = true;
+        battleFlow.active = flow;
+        if (reducedCompletionMotion() || (!event.gross && !event.expenses)) { settleBattleFlow(flow); }
+    }
+    function cancelBattleFrame() {
+        if (battleFlow.timer !== null) {
+            window.clearTimeout(battleFlow.timer);
+            battleFlow.timer = null;
+        }
+    }
+    function queueBattleFlow() {
+        var flow = battleFlow.active;
+        if (battleFlow.timer !== null || state.disposed ||
+                document.hidden === true || document.visibilityState === 'hidden' || (!flow && !nextBattleFlow())) { return; }
+        var interval = 125;
+        if (battleFlow.ready && flow) {
+            interval = flow.stage === 'income' || flow.stage === 'expense' ? battlePaintInterval : 100;
+        }
+        battleFlow.timer = window.setTimeout(updateBattleFlow, interval);
+    }
+    function renderBattleStage() {
+        renderWidget();
+        renderGoal();
+        renderBattleFlowIndicators();
+        renderGoalCompletion();
+    }
+    function onBattleVisibilityChanged() {
+        cancelBattleFrame();
+        pauseBattleFlow();
+        queueBattleFlow();
+        renderGoalCompletion();
+    }
+    function updateBattleFlow() {
+        var flow = battleFlow.active, now = Date.now(), delta, event, fraction, weight, stage;
+        var previous = flow;
+        battleFlow.timer = null;
+        if (state.disposed || document.hidden === true || document.visibilityState === 'hidden') { return; }
+        if (!flow) { syncBattleFlow(); flow = battleFlow.active; }
+        if (!flow) { queueBattleFlow(); return; }
+        if (now >= battleFlow.checkAt) {
+            battleFlow.ready = battleFlowSurfaceReady(now);
+            battleFlow.checkAt = now + 250;
+        }
+        if (!battleFlow.ready || state.pendingViewMode !== null || state.resizeDrag) {
+            flow.tick = null;
+            battleFlow.ready = false;
+            queueBattleFlow();
+            return;
+        }
+        delta = flow.tick === null ? 0 : Math.max(0, Math.min(150, now - flow.tick));
+        flow.tick = now;
+        flow.elapsed += delta;
+        stage = flow.stage;
+        event = flow.event;
+        fraction = Math.min(1, flow.elapsed / battleStageDuration[stage]);
+        if (stage === 'settled') {
+            if (!flow.acknowledged && (flow.elapsed >= 100 || state.celebration)) {
+                flow.acknowledged = true;
+                acknowledgeBattleFlow(event);
+            }
+            if (fraction === 1 || state.celebration) { battleFlow.active = null; }
+        } else if (stage === 'pause') {
+            if (fraction === 1) { flow.stage = 'expense'; flow.elapsed = 0; flow.stageAmount = 0; }
+        } else {
+            // Keep some motion near each end instead of making the meter appear
+            // frozen while the easing curve approaches its endpoint.
+            weight = fraction * (0.35 + 0.65 * fraction * (3 - 2 * fraction));
+            flow.stageAmount = stage === 'income' ? Math.round(event.gross * weight) :
+                -Math.round(event.expenses * weight);
+            if (flow.value !== null) {
+                flow.value = event.start + flow.stageAmount + (stage === 'income' ? 0 : event.gross);
+            }
+            if (fraction === 1) {
+                if (stage === 'income' && event.expenses > 0) { flow.stage = 'pause'; flow.elapsed = 0; }
+                else { settleBattleFlow(flow); }
+            }
+        }
+        if (!previous || stage !== flow.stage || !battleFlow.active) {
+            renderBattleStage();
+        } else if (stage === 'income' || stage === 'expense') {
+            paintBattleProgress(flow, now);
+            if (now - flow.lastTallyAt >= battleTallyInterval) {
+                flow.lastTallyAt = now;
+                writeBattleTally();
+            }
+        }
+        queueBattleFlow();
+    }
+    function progressCircle(container, button) {
+        var arc = container.querySelector('.lc-progress-ring-value');
+        return {button:button, arc:arc, label:container.querySelector('.lc-progress-circle-label'),
+            length:Number(arc.getAttribute('data-ring-length')) || 213.6283};
+    }
+    function paintCircleArc(circle, percent) {
+        circle.arc.setAttribute('stroke-dashoffset', String(circle.length * (1 - percent / 100)));
+        var display = percent > 0 ? 'block' : 'none';
+        if (circle.arc.style.display !== display) { circle.arc.style.display = display; }
+    }
+    function paintBattleProgress(flow, now) {
+        if (flow.value === null) { return; }
+        var mode = state.viewMode, goal = currentGoal(), target = number(goal.target);
+        var value = flow.value, percent = battleDisplayPercent(value, target);
+        var visualPercent = Math.round(percent * 10) / 10;
+        var widget = mode === 'widget', details = mode === 'details';
+        var fill = details ? nodes.fill : widget ? nodes['widget-fill'] : null;
+        var meter = details ? nodes.meter : widget ? nodes['widget-meter'] : null;
+        var amount = details ? battleFlow.detailsAmount : widget ? battleFlow.widgetAmount : null;
+        var complete = percent === 100, circle = progressCircles[mode], label;
+        if (flow.lastPaint !== visualPercent || flow.lastPaintMode !== mode) {
+            if (fill) { fill.style.width = visualPercent + '%'; }
+            paintCircleArc(circle, visualPercent);
+            flow.lastPaint = visualPercent;
+            flow.lastPaintMode = mode;
+        }
+        // Update changing numbers less often than the meter.
+        if (now - flow.lastTextAt < battleTallyInterval ||
+                (flow.lastText === value && flow.lastTextMode === mode)) { return; }
+        flow.lastTextAt = now;
+        flow.lastText = value;
+        flow.lastTextMode = mode;
+        label = percentText(percent);
+        var circleLabel = complete ? '100%' : label.replace(/\s/g, '');
+        if (circle.label.textContent !== circleLabel) { setText(circle.label, circleLabel, true); }
+        setClass(nodes.window, 'lc-circle-complete', complete);
+        setClass(nodes.window, 'lc-circle-negative', value < 0);
+        if (amount) {
+            setText(amount, integerText(value), true);
+            colorNumber(amount, value);
+        }
+        if (meter) {
+            var percentNode = details ? nodes.percent : nodes['widget-percent'];
+            if (percentNode.textContent !== label) { setText(percentNode, label, true); }
+        }
+        if (widget) {
+            setClass(nodes.widget, 'lc-widget-complete', complete);
+            setClass(nodes.widget, 'lc-widget-negative', value < 0);
+        }
+        if (details) {
+            setClass(nodes.fill, 'lc-fill-complete', complete);
+            renderGoalRemaining(goal, value);
+        }
+        // The full renderer publishes the progress accessibility labels at stage boundaries.
+    }
     function renderWidget() {
         var payload = state.payload || {};
         var goal = currentGoal();
         var summary = payload.summary || {};
         var available = ready();
         var target = available ? number(goal.target) : null;
-        var current = available ? number(goal.current) : null;
+        var current = available ? battleDisplayedCurrent(goal) : null;
         var percent = available ? number(goal.progress_percent) : null;
         var remaining = available ? number(goal.remaining) : null;
         var net = available ? number(summary.net_credits) : null;
@@ -1133,6 +1640,11 @@
         var percentLabel = '\u2014';
         var period = t('Batallas del per\u00edodo ') + signedText(net);
         var explanation = t('Ganancia o p\u00e9rdida de las partidas despu\u00e9s de gastos');
+        var flowLine = battleFlowLine();
+        if (active && current !== null && current !== number(goal.current)) {
+            percent = battleDisplayPercent(current, target);
+            remaining = Math.max(0, target - current);
+        }
         if (percent !== null) { percent = Math.max(0, Math.min(complete ? 100 : 99.9, percent)); }
         if (available && !active && target !== null) {
             percent = 0;
@@ -1152,17 +1664,18 @@
                     remaining === null ? t('Avance desde el saldo base de tu meta.') : t('Faltan ') + integerText(Math.max(0, remaining)) + t(' cr\u00e9ditos.');
             }
         } else { percent = null; }
+        if (flowLine) { status = flowLine; }
         if (state.viewModeError) { status = state.viewModeError; }
         else if (state.localError || payload.error) { status = t('No se pudo actualizar. Revisa los detalles.'); }
         setText(nodes['widget-percent'], percentLabel);
-        setText(nodes['widget-progress'], progress);
+        battleFlow.widgetAmount = null;
         if (active) {
-            setAmountParts(nodes['widget-progress'], current === null ? [t('Meta: '), {value:target}, t(' cr\u00e9ditos')] :
-                [{value:current}, ' / ', {value:target}, t(' cr\u00e9ditos')]);
-        }
+            battleFlow.widgetAmount = setAmountParts(nodes['widget-progress'], current === null ?
+                [t('Meta: '), {value:target}, t(' cr\u00e9ditos')] : [{value:current}, ' / ', {value:target}, t(' cr\u00e9ditos')]);
+        } else { setText(nodes['widget-progress'], progress); }
         setClass(nodes['widget-progress'], 'lc-widget-progress-long', progress.length > 40);
         colorNumber(nodes['widget-progress'], 0);
-        setText(nodes['widget-status'], status);
+        if (nodes['widget-status'].textContent !== status) { setText(nodes['widget-status'], status); }
         if (status === t('Faltan ') + integerText(Math.max(0, remaining)) + t(' cr\u00e9ditos.') && remaining !== null) {
             setAmountParts(nodes['widget-status'], [t('Faltan '), {value:Math.max(0, remaining)}, t(' cr\u00e9ditos.')]);
         }
@@ -1185,15 +1698,12 @@
     function renderProgressCircles(available, active, percent, complete, current) {
         // Dash properties belong to SVG paths, rather than circles, in Gameface.
         // Explicit circumference avoids depending on SVG pathLength support.
-        var length;
         var known = available && active && percent !== null;
         var value = known ? Math.max(0, Math.min(100, percent)) : 0;
         var label = !available || !active ? '\u2014' : known ?
             (complete ? '100%' : percentText(value).replace(/\s/g, '')) : '\u2014';
         var description = !available ? t('Progreso pendiente de sincronizar') : !active ? t('Sin meta activa') :
             known ? t('Avance de la meta de cr\u00e9ditos') + ': ' + percentText(value) : t('Progreso pendiente de sincronizar');
-        var labels = root.querySelectorAll('.lc-progress-circle-label');
-        var arcs = root.querySelectorAll('.lc-progress-ring-value');
         var target = available && active ? number(currentGoal().target) : null;
         var targetText = integerText(target);
         if (target !== null && targetText.length > 11) {
@@ -1203,23 +1713,23 @@
         }
         setText(nodes['minimized-target'], targetText);
         setClass(nodes['minimized-target'], 'lc-minimized-target-long', targetText.length > 9);
-        setText(nodes['minimized-goal-label'], t('Meta'));
-        if (target !== null) { description += '. ' + t('Meta') + ': ' + integerText(target) + t(' cr\u00e9ditos'); }
-        var index, button, action;
-        for (index = 0; index < labels.length; index += 1) { setText(labels[index], label); }
-        for (index = 0; index < arcs.length; index += 1) {
-            length = Number(arcs[index].getAttribute('data-ring-length')) || 213.6283;
-            arcs[index].setAttribute('stroke-dashoffset', String(length * (1 - value / 100)));
-            arcs[index].style.display = known && value > 0 ? 'block' : 'none';
+        if (!state.celebration || state.celebration.surface !== 'minimized') {
+            setText(nodes['minimized-goal-label'], t('Meta'));
         }
+        if (target !== null) { description += '. ' + t('Meta') + ': ' + integerText(target) + t(' cr\u00e9ditos'); }
+        var mode, circle, action;
         setClass(nodes.window, 'lc-circle-complete', known && complete);
         setClass(nodes.window, 'lc-circle-inactive', available && !active);
         setClass(nodes.window, 'lc-circle-negative', active && current !== null && current < 0);
-        for (index = 0; index < 3; index += 1) {
-            button = index === 0 ? nodes['minimized-restore'] : index === 1 ? nodes['widget-close'] : nodes.close;
-            action = t(index === 0 ? 'Mostrar contabilidad de cr\u00e9ditos' : 'Minimizar contabilidad de cr\u00e9ditos');
-            button.setAttribute('aria-label', action + '. ' + description);
-            button.setAttribute('title', t(state.viewModeError || action) + '. ' + description);
+        for (mode in progressCircles) {
+            if (!progressCircles.hasOwnProperty(mode)) { continue; }
+            circle = progressCircles[mode];
+            setText(circle.label, label);
+            paintCircleArc(circle, value);
+            if (mode === 'minimized' && state.celebration && state.celebration.surface === 'minimized') { continue; }
+            action = t(mode === 'minimized' ? 'Mostrar contabilidad de cr\u00e9ditos' : 'Minimizar contabilidad de cr\u00e9ditos');
+            circle.button.setAttribute('aria-label', action + '. ' + description);
+            circle.button.setAttribute('title', t(state.viewModeError || action) + '. ' + description);
         }
     }
     function updateDirty() {
@@ -1708,7 +2218,8 @@
         if (typeof value !== 'string' || value.indexOf('..') !== -1) { return false; }
         // Wargaming mounts event assets below their native resource prefix.
         // Only local PNG resource directories are accepted, never arbitrary URLs.
-        if (kind === 'mode') { return /^coui:\/\/(?:(?:halloween|comp7_light)\/)?gui\/maps\/icons\/battleTypes\/(?:64x64|136x136)\/[A-Za-z0-9_.-]+\.png$/.test(value); }
+        if (kind === 'mode') { return /^coui:\/\/(?:(?:halloween|comp7_light)\/)?gui\/maps\/icons\/battleTypes\/(?:64x64|136x136)\/[A-Za-z0-9_.-]+\.png$/.test(value) ||
+            value === 'coui://fort_rush/gui/maps/icons/battleTypes/64x64/fort_rush_battle.extend.png'; }
         return /^coui:\/\/(?:halloween\/)?gui\/maps\/(?:icons\/vehicle|shop\/vehicles)\/[A-Za-z0-9_./-]+\.png$/.test(value);
     }
     function loadLocalImage(frame, image, fallback, sources, kind) {
@@ -1729,7 +2240,14 @@
     function modeImage(mode) {
         var frame = document.createElement('div'), image = document.createElement('img');
         frame.className = 'lc-mode-art'; frame.setAttribute('aria-hidden', 'true'); image.alt = '';
-        if (mode && mode.icon) { loadLocalImage(frame, image, null, [mode.icon], 'mode'); }
+        if (mode && mode.icon) {
+            var sources = [mode.icon];
+            // Seasonal event packages can be unmounted while their results remain in history.
+            if (typeof mode.icon === 'string' && /^coui:\/\/(?:fort_rush|halloween)\//.test(mode.icon)) {
+                sources.push('coui://gui/maps/icons/battleTypes/64x64/event.png');
+            }
+            loadLocalImage(frame, image, null, sources, 'mode');
+        }
         return frame;
     }
     function renderBattleMode(record) {
@@ -1749,21 +2267,78 @@
         loadLocalImage(frame, img, fallback, sources, 'vehicle');
         return frame;
     }
-    function renderVehicles(record) {
-        var container = nodes['detail-vehicles'], rows, index, row, card, info, name, level;
+    var vehicleCardOpen = {};
+    function vehicleFinance(record, vehicle) {
+        var details = record && record.vehicle_breakdown, index;
+        if (Array.isArray(details)) {
+            for (index = 0; index < details.length; index += 1) {
+                if (String(details[index].vehicle_type_id) === String(vehicle.vehicle_type_id)) { return details[index]; }
+            }
+        }
+        // A single-vehicle result has an unambiguous total; legacy multi-vehicle
+        // results must never copy the full battle earnings onto every tank.
+        return record && vehicles(record).length === 1 ? record : null;
+    }
+    function vehicleCostLine(body, label, amount, expense) {
+        var line = document.createElement('div'), name = document.createElement('div'), value = document.createElement('div');
+        line.className = 'lc-cost-row'; name.className = 'lc-cost-name'; value.className = 'lc-cost-value';
+        setText(name, t(label)); setText(value, expense ? expenseText(amount) : signedText(amount));
+        if (expense) { colorExpense(value, amount); } else { colorNumber(value, amount); }
+        line.appendChild(name); line.appendChild(value); body.appendChild(line);
+    }
+    function renderVehicleCards(record, container, visible) {
+        var rows, index, row, card, header, info, name, level, finance, amount, result, toggle, body, note, key;
         while (container.firstChild) { container.removeChild(container.firstChild); }
-        show(container, state.selected !== null);
-        if (state.selected === null) { return; }
+        show(container, visible);
+        if (!visible || !record) { return; }
         rows = vehicles(record);
         for (index = 0; index < rows.length; index += 1) {
             row = rows[index]; card = document.createElement('div'); info = document.createElement('div');
             name = document.createElement('div'); level = document.createElement('div');
-            card.className = 'lc-tank-card'; info.className = 'lc-tank-info';
+            header = document.createElement('div'); result = document.createElement('div');
+            card.className = 'lc-tank-card lc-tank-finance-card'; header.className = 'lc-tank-card-header'; info.className = 'lc-tank-info';
             name.className = 'lc-tank-name'; level.className = 'lc-tank-tier';
+            result.className = 'lc-tank-result'; card.setAttribute('data-vehicle-id', String(row.vehicle_type_id || 'unknown'));
             setText(name, vehicleName(row), true); setText(level, tierText(row.tier));
-            info.appendChild(name); info.appendChild(level); card.appendChild(vehicleImage(row)); card.appendChild(info);
+            info.appendChild(name); info.appendChild(level); header.appendChild(vehicleImage(row)); header.appendChild(info);
+            finance = vehicleFinance(record, row); amount = finance ? number(finance.net_credits) : null;
+            setText(result, amount === null ? t('Sin detalle del juego') : signedText(amount)); colorNumber(result, amount);
+            result.setAttribute('title', t('Resultado de este tanque')); header.appendChild(result); card.appendChild(header);
+            if (finance && amount !== null) {
+                body = document.createElement('div'); body.className = 'lc-tank-finance-body';
+                toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'lc-tank-expand';
+                key = String(state.payload.account_context || '') + ':' + container.id + ':' + String(record.battle_id || '') + ':' + String(row.vehicle_type_id || index);
+                var expense = finance.expenses || {}, reserve = finance.reserves || {};
+                vehicleCostLine(body, 'Ingresos brutos', number(finance.gross_credits), false);
+                vehicleCostLine(body, 'Reserva personal', number(reserve.personal), false);
+                vehicleCostLine(body, 'Reserva del clan', number(reserve.clan), false);
+                vehicleCostLine(body, 'Reparaciones', number(expense.repair), true);
+                vehicleCostLine(body, 'Munici\u00f3n', number(expense.ammo), true);
+                vehicleCostLine(body, 'Consumibles y directivas', number(expense.consumables), true);
+                if (number(expense.other)) { vehicleCostLine(body, 'Otros gastos de batalla', number(expense.other), true); }
+                note = document.createElement('div'); note.className = 'lc-foot lc-reserve-note';
+                setText(note, t(number(reserve.personal) === null || number(reserve.clan) === null ? 'Sin desglose de reservas disponible.' : 'Las reservas ya est\u00e1n incluidas en los ingresos brutos.'));
+                body.appendChild(note); header.appendChild(toggle); card.appendChild(body);
+                (function (control, content, identity) {
+                    function update() {
+                        var open = vehicleCardOpen[identity] === true;
+                        show(content, open); setText(control, open ? '\u2212' : '+');
+                        control.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        control.setAttribute('aria-label', t(open ? 'Ocultar desglose del tanque' : 'Mostrar desglose del tanque'));
+                    }
+                    control.addEventListener('click', function () { vehicleCardOpen[identity] = !vehicleCardOpen[identity]; update(); queueLayout(); });
+                    update();
+                }(toggle, body, key));
+            }
             container.appendChild(card);
         }
+        if (rows.length > 1 && record.vehicle_breakdown_available !== true) {
+            note = document.createElement('div'); note.className = 'lc-foot lc-vehicle-breakdown-missing';
+            setText(note, t('Desglose por tanque no disponible en este resultado.')); container.appendChild(note);
+        }
+    }
+    function renderVehicles(record) {
+        renderVehicleCards(record, nodes['detail-vehicles'], state.selected !== null);
     }
     function makeHistoryButton(label, amount, identity, record, onSelect, selectedIdentity) {
         var button = document.createElement('button');
@@ -1827,9 +2402,15 @@
         return state.modeFilter === 'all' ? t('Todas las partidas') : t('Todas las partidas de ') + modeFilterLabel();
     }
     function archiveEnvelope() { return state.payload && state.payload.history_archive ? state.payload.history_archive : {}; }
+    function hasArchiveRewards(day) {
+        return number(day.external_reward_count) > 0 || !!number(day.external_credits);
+    }
     function archiveDays() {
-        var source = archiveEnvelope().days, clean = [], index, row;
-        if (!Array.isArray(source)) { return clean; }
+        var archive = archiveEnvelope(), source = Array.isArray(archive.days) ? archive.days : [];
+        var current = archive.current_day, clean = [], index, row;
+        if (current && (number(current.battle_count) > 0 || number(current.pending_battles) > 0 || hasArchiveRewards(current))) {
+            source = [current].concat(source);
+        }
         for (index = 0; index < source.length; index += 1) {
             row = source[index];
             if (row && typeof row.key === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.key) && typeof row.label === 'string') { clean.push(row); }
@@ -1842,6 +2423,132 @@
         return null;
     }
     function archiveDayRecord() { return archiveFind(archiveDays(), state.archiveDay); }
+    function archiveDate(day) {
+        if (!day || typeof day.key !== 'string') { return ''; }
+        return typeof day.date === 'string' && /^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(day.date) ?
+            day.date : day.key.slice(0, 10);
+    }
+    function calendarMonth(date) { return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1; }
+    function calendarMonthLabel(year, month) {
+        var names = state.language === 'en' ?
+            ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] :
+            ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        return names[month] + (state.language === 'en' ? ' ' : ' de ') + year;
+    }
+    function calendarShortCredits(net) {
+        var amount = Math.abs(net);
+        var scale = amount >= 1000000 ? 1000000 : 1000;
+        var short = (amount / scale).toFixed(1).replace(/\.0$/, '');
+        return (net < 0 ? '-' : '+') + (state.language === 'en' ? short : short.replace('.', ',')) +
+            (scale === 1000000 ? ' M' : ' k');
+    }
+    function calendarCell(date, monthLabel, day, today) {
+        var cell = document.createElement(day ? 'button' : 'div'), label, value, description, net, count, amount;
+        cell.className = 'lc-calendar-day';
+        if (!date) {
+            setClass(cell, 'lc-calendar-outside', true);
+            cell.setAttribute('aria-hidden', 'true');
+            return cell;
+        }
+        label = document.createElement('span'); label.className = 'lc-calendar-date';
+        setText(label, String(date));
+        cell.appendChild(label);
+        setClass(cell, 'lc-calendar-today', today);
+        if (today) { cell.setAttribute('aria-current', 'date'); }
+        if (!day) {
+            setClass(cell, 'lc-calendar-empty', true);
+            cell.setAttribute('title', t('Sin movimientos registrados'));
+            return cell;
+        }
+        cell.type = 'button';
+        cell.setAttribute('data-calendar-day', day.key);
+        setClass(cell, 'lc-calendar-active', true);
+        setClass(cell, 'lc-calendar-selected', day.key === state.archiveDay);
+        cell.setAttribute('aria-pressed', day.key === state.archiveDay ? 'true' : 'false');
+        count = number(day.battle_count);
+        net = count > 0 || hasArchiveRewards(day) ?
+            (number(day.net_credits) || 0) + (number(day.external_credits) || 0) : null;
+        value = document.createElement('span'); value.className = 'lc-calendar-net';
+        amount = net === null ? '\u2014' : net === 0 ? '0' : signedText(net);
+        setText(value, amount, true);
+        colorNumber(value, net);
+        setClass(value, 'lc-calendar-net-long', amount.length > 8);
+        cell.appendChild(value);
+        if (net !== null && amount.length >= 8) {
+            setClass(cell, 'lc-calendar-has-short', true);
+            setClass(value, 'lc-calendar-net-full', true);
+            value = document.createElement('span'); value.className = 'lc-calendar-net lc-calendar-net-short';
+            setText(value, calendarShortCredits(net), true);
+            colorNumber(value, net);
+            value.setAttribute('aria-hidden', 'true');
+            cell.appendChild(value);
+        }
+        description = date + ' · ' + monthLabel + ' · ' +
+            (net === null ? (number(day.pending_battles) > 0 ? t('Resultados pendientes') : t('Sin movimientos registrados')) :
+            t('{amount} cr\u00e9ditos netos', {amount:amount}) + ' · ' + integerText(count) + (count === 1 ? t(' partida') : t(' partidas')));
+        cell.setAttribute('aria-label', description);
+        cell.setAttribute('title', description);
+        cell.addEventListener('click', function () { chooseArchive('day', day.key, true); });
+        return cell;
+    }
+    function renderArchiveCalendar(days) {
+        var current = archiveEnvelope().current_day, today = archiveDate(current), now = new Date();
+        var last = today ? calendarMonth(today) : now.getUTCFullYear() * 12 + now.getUTCMonth(), first = last;
+        var year, month, monthLabel, prefix, index, rowDate, day, week, offset, total, slot, row, activeDay, focusKey;
+        var calendar = nodes['archive-calendar-days'], records = {}, items = [], signature;
+        var weekdays = state.language === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] :
+            ['Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b', 'Dom'];
+        if (!today) {
+            today = now.getUTCFullYear() + '-' + ('0' + (now.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + now.getUTCDate()).slice(-2);
+        }
+        for (index = 0; index < days.length; index += 1) {
+            rowDate = archiveDate(days[index]);
+            first = Math.min(first, calendarMonth(rowDate));
+            last = Math.max(last, calendarMonth(rowDate));
+        }
+        if (state.archiveCalendarMonth === null) {
+            activeDay = archiveFind(days, state.archiveDay);
+            state.archiveCalendarMonth = activeDay ? calendarMonth(archiveDate(activeDay)) : last;
+        }
+        state.archiveCalendarMonth = Math.max(first, Math.min(last, state.archiveCalendarMonth));
+        year = Math.floor(state.archiveCalendarMonth / 12);
+        month = state.archiveCalendarMonth % 12;
+        prefix = year + '-' + ('0' + (month + 1)).slice(-2) + '-';
+        monthLabel = calendarMonthLabel(year, month);
+        for (index = 0; index < days.length; index += 1) {
+            day = days[index]; rowDate = archiveDate(day);
+            if (rowDate.slice(0, 8) === prefix) {
+                records[Number(rowDate.slice(8))] = day;
+                items.push([day.key, day.battle_count, day.net_credits, day.pending_battles, day.external_credits, day.external_reward_count]);
+            }
+        }
+        disable(nodes['archive-month-prev'], state.archiveCalendarMonth <= first);
+        disable(nodes['archive-month-next'], state.archiveCalendarMonth >= last);
+        show(nodes['archive-calendar-empty'], days.length > 0 && items.length === 0);
+        signature = JSON.stringify([state.language, state.archiveDay, state.archiveCalendarMonth, today, items]);
+        if (signature === state.archiveCalendarKey) { return; }
+        state.archiveCalendarKey = signature;
+        focusKey = document.activeElement && document.activeElement.getAttribute('data-calendar-day');
+        setText(nodes['archive-month-label'], monthLabel, true);
+        var weekdayItems = nodes['archive-weekdays'].children;
+        for (index = 0; index < weekdays.length; index += 1) { setText(weekdayItems[index], weekdays[index], true); }
+        while (calendar.firstChild) { calendar.removeChild(calendar.firstChild); }
+        offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
+        total = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        for (slot = 0; slot < Math.ceil((offset + total) / 7) * 7; slot += 7) {
+            week = document.createElement('div'); week.className = 'lc-calendar-week';
+            for (index = 0; index < 7; index += 1) {
+                row = slot + index - offset + 1;
+                week.appendChild(calendarCell(row >= 1 && row <= total ? row : null, monthLabel,
+                    records[row], prefix + ('0' + row).slice(-2) === today));
+            }
+            calendar.appendChild(week);
+        }
+        if (focusKey) {
+            day = calendar.querySelector('[data-calendar-day="' + focusKey + '"]');
+            if (day) { day.focus(); }
+        }
+    }
     function archiveSummary() {
         if (state.archiveSelection) { return state.archiveSelection.summary || {}; }
         var group = state.archiveVehicle !== 'all' ? archiveFind(state.archiveVehicleGroups, state.archiveVehicle) :
@@ -1855,9 +2562,13 @@
     function clearArchive() {
         clearArchiveTimer(); state.archiveOpen = false; state.archivePicker = null;
         state.archiveDay = null; state.archiveMode = 'all'; state.archiveVehicle = 'all';
+        state.archiveCalendarMonth = null; state.archiveCalendarKey = null;
+        while (nodes['archive-calendar-days'].firstChild) {
+            nodes['archive-calendar-days'].removeChild(nodes['archive-calendar-days'].firstChild);
+        }
         state.archiveRequest = null; state.archiveExpected = null; state.archiveSelection = null; state.archiveSelected = null;
         state.archiveModeGroups = []; state.archiveVehicleGroups = []; state.archiveFeedback = ''; state.archiveAttempts = 0;
-        var lists = ['archive-battle-list', 'archive-day-list', 'archive-mode-list', 'archive-vehicle-list'];
+        var lists = ['archive-battle-list', 'archive-day-list', 'archive-mode-list', 'archive-vehicle-list', 'archive-reward-list'];
         for (var index = 0; index < lists.length; index += 1) {
             var list = nodes[lists[index]]; while (list && list.firstChild) { list.removeChild(list.firstChild); }
         }
@@ -1917,9 +2628,11 @@
         }) : [];
         if (state.archiveSelected !== null && !response.history.some(function (row) { return String(row.battle_id) === state.archiveSelected; })) { state.archiveSelected = null; }
     }
-    function chooseArchive(kind, key) {
+    function chooseArchive(kind, key, calendarSource) {
         if (kind === 'day') {
-            if (!archiveFind(archiveDays(), key)) { return; }
+            var day = archiveFind(archiveDays(), key);
+            if (!day) { return; }
+            state.archiveCalendarMonth = calendarMonth(archiveDate(day));
             state.archiveDay = key; state.archiveMode = 'all'; state.archiveVehicle = 'all';
             state.archiveModeGroups = []; state.archiveVehicleGroups = [];
         } else if (kind === 'mode') {
@@ -1930,7 +2643,7 @@
             state.archiveVehicle = key;
         }
         setArchivePicker(null); nodes['archive-battle-options'].scrollTop = 0; requestArchive(); renderArchive();
-        nodes['archive-' + kind + '-toggle'].focus();
+        if (!calendarSource) { nodes['archive-' + kind + '-toggle'].focus(); }
     }
     function archiveOption(kind, group, label) {
         var button = document.createElement('button'), name = document.createElement('div');
@@ -1959,6 +2672,7 @@
         nodes['archive-toggle'].setAttribute('aria-label', toggleLabel);
         nodes['archive-toggle'].setAttribute('title', toggleLabel);
         if (!state.archiveOpen) { return; }
+        renderArchiveCalendar(days);
         if (!days.length) { status = archiveEnvelope().ready === false ? t('Las jornadas anteriores estarán disponibles al sincronizar la cuenta.') : t('Aún no hay jornadas anteriores guardadas.'); }
         setText(nodes['archive-status'], status); show(nodes['archive-filters'], days.length > 0);
         setText(nodes['archive-day-label'], day ? localizedLabel(day.label) : t('Seleccionar día'));
@@ -1993,6 +2707,7 @@
         nodes['archive-battles'].style.height = (50 + Math.min(5, rows.length) * 72) + 'px';
         show(nodes['archive-battles'], !!day && rows.length > 0); if (selectedRow) { record = selectedRow; }
         setText(nodes['archive-detail-title'], selectedRow ? vehicleLabel(selectedRow) + ' · ' + timeLabel(selectedRow) + ' · ' + battleModeLabel(selectedRow) : day ? t('Resultado de ') + localizedLabel(day.label) + (mode ? ' · ' + gameModeLabel(mode) : '') + (vehicle ? ' · ' + vehicleGroupLabel(vehicle) : '') : t('Selecciona una jornada'));
+        renderVehicleCards(selectedRow, nodes['archive-vehicles'], !!selectedRow);
         var expense = record.expenses || {}, reserve = record.reserves || {};
         var known = selectedRow ? number(reserve.personal) !== null && number(reserve.clan) !== null : number(reserve.known_battles) > 0 || number(reserve.total_battles) === 0;
         var values = {gross:record.gross_credits, personal:known ? reserve.personal : null, clan:known ? reserve.clan : null, repair:expense.repair, ammo:expense.ammo, consumables:expense.consumables, other:expense.other, net:record.net_credits};
@@ -2007,8 +2722,26 @@
         }
         setText(nodes['archive-reserve-note'], reserveNote);
         var extra = day ? number(day.external_credits) : null;
-        setAmountParts(nodes['archive-extra'], extra !== null && extra !== 0 ? [t('Abonos adicionales de toda la jornada: '), {value:extra, signed:true}, t(' créditos. Se muestran por separado del resultado de las batallas.')] : []);
+        setAmountParts(nodes['archive-extra'], day && hasArchiveRewards(day) ? [t('Abonos adicionales de toda la jornada: '), {value:extra, signed:true}, t(' créditos. Se muestran por separado del resultado de las batallas.')] : []);
+        renderArchiveRewards();
         setArchivePicker(state.archivePicker); queueLayout();
+    }
+    function renderArchiveRewards() {
+        var selection = state.archiveSelection;
+        var receipts = selection && Array.isArray(selection.external_rewards) ? selection.external_rewards : [];
+        var list = nodes['archive-reward-list'], viewport = nodes['archive-reward-options'];
+        var top = viewport.scrollTop;
+        while (list.firstChild) { list.removeChild(list.firstChild); }
+        for (var index = 0; index < receipts.length; index += 1) {
+            var receipt = receipts[index];
+            if (!receipt) { continue; }
+            var source = receipt.parts && receipt.parts.length === 1 ? receipt.parts[0] : receipt;
+            rewardRow(list, rewardTitle(source), receipt.credits, localizedLabel(receipt.time_label));
+        }
+        var count = list.children.length;
+        show(nodes['archive-rewards'], count > 0);
+        nodes['archive-reward-box'].style.height = (16 + Math.min(4, count) * 56) + 'px';
+        viewport.scrollTop = top;
     }
     function toggleArchive() {
         state.archiveOpen = !state.archiveOpen; setArchivePicker(null);
@@ -2019,15 +2752,40 @@
         } else { clearArchiveTimer(); state.archiveRequest = null; }
         renderArchive();
     }
+    function renderGoalRemaining(goal, displayedCurrent) {
+        var target = number(goal.target);
+        var hasGoal = target !== null && target > 0;
+        var remaining = null;
+        if (ready() && hasGoal && number(state.payload.balance) !== null) {
+            remaining = displayedCurrent !== null && displayedCurrent !== number(goal.current) ?
+                target - displayedCurrent : number(goal.remaining);
+            if (remaining !== null) { remaining = Math.max(0, remaining); }
+        }
+        var value = integerText(remaining);
+        var status = t(!ready() ? 'Esperando tu cuenta' : !hasGoal ? 'Sin meta activa' :
+            remaining === null ? 'Saldo pendiente' : remaining === 0 ? 'Meta alcanzada' : 'Para completar la meta');
+        if (nodes['goal-remaining'].textContent !== value) { setText(nodes['goal-remaining'], value, true); }
+        if (nodes['goal-remaining-status'].textContent !== status) { setText(nodes['goal-remaining-status'], status); }
+        colorNumber(nodes['goal-remaining'], remaining);
+        setClass(nodes['goal-remaining'], 'lc-value-long', value.length > 12);
+    }
     function renderGoal() {
         var goal = currentGoal();
-        var current = ready() ? number(goal.current) : null;
+        var current = ready() ? battleDisplayedCurrent(goal) : null;
         var target = ready() ? number(goal.target) : null;
         var percent = number(goal.progress_percent);
         var remaining = number(goal.remaining);
         var estimate = number(goal.estimated_battles);
         var complete = target !== null && target > 0 && goal.complete === true;
         var since;
+        battleFlow.detailsAmount = null;
+        renderGoalRemaining(goal, current);
+        if (current !== null && target !== null && target > 0 && current !== number(goal.current)) {
+            percent = battleDisplayPercent(current, target);
+            remaining = Math.max(0, target - current);
+            complete = current >= target;
+            estimate = null;
+        }
         setText(nodes['goal-title'], activeGoal(goal) ? t('Tu meta de cr\u00e9ditos') : t('Meta opcional de cr\u00e9ditos'));
         if (percent !== null) { percent = Math.max(0, Math.min(100, percent)); }
         if (target === 0) {
@@ -2047,7 +2805,7 @@
             setText(nodes.remaining, ready() ? t('Saldo pendiente de sincronizar.') : t('El progreso aparecer\u00e1 cuando la cuenta est\u00e9 lista.'));
             setText(nodes.estimate, '');
         } else {
-            setAmountParts(nodes['progress-text'], [{value:current}, ' / ', {value:target}]);
+            battleFlow.detailsAmount = setAmountParts(nodes['progress-text'], [{value:current}, ' / ', {value:target}]);
             setText(nodes.percent, percent === null ? '\u2014' : percentText(percent));
             nodes.fill.style.width = (percent === null ? 0 : percent) + '%';
             nodes.meter.setAttribute('aria-valuenow', String(percent === null ? 0 : percent));
@@ -2083,7 +2841,7 @@
         var started = clockLabel(wallet.started_at_label);
         setText(nodes['wallet-period'], wallet.ready ? (started ? t('Seguimiento desde ') + started : t('Inicio del seguimiento: pendiente de sincronizar.')) : t('Esperando un saldo sincronizado...'));
     }
-    function rewardRow(title, amount, context) {
+    function rewardRow(list, title, amount, context) {
         var row = document.createElement('div');
         var line = document.createElement('div');
         var name = document.createElement('div');
@@ -2093,7 +2851,7 @@
         name.className = 'lc-reward-title'; credits.className = 'lc-reward-amount'; note.className = 'lc-reward-context';
         setText(name, title, true); setText(credits, signedText(amount)); colorNumber(credits, amount); setText(note, context);
         line.appendChild(name); line.appendChild(credits); row.appendChild(line); row.appendChild(note);
-        nodes['rewards-list'].appendChild(row);
+        list.appendChild(row);
     }
     function rewardTitle(item) {
         var title = item && typeof item.title === 'string' ? item.title : '';
@@ -2101,10 +2859,12 @@
             potapovQuestBonus:['Misi\u00f3n de campa\u00f1a','Campaign mission'], personalMission3Quest:['Misi\u00f3n de campa\u00f1a','Campaign mission'],
             personalMission4Quest:['Misi\u00f3n de campa\u00f1a','Campaign mission'], hangarQuests:['Misi\u00f3n adicional','Additional mission'],
             rankedQuests:['Misi\u00f3n de clasificaci\u00f3n','Ranked mission'], royaleQuests:['Misi\u00f3n de evento','Event mission'],
-            battlePassReward:['Recompensa del pase de batalla','Battle Pass reward'], piggyBankSmashed:['Reserva de cr\u00e9ditos','Credit Reserve'],
+            battlePassReward:['Recompensa del pase de batalla','Battle Pass reward'], piggyBankSmashed:['Almac\u00e9n de reserva','Reserve Stock payout'],
+            holidayAdvent:['Calendario de Adviento','Advent Calendar'], holidayGiftTerminal:['Terminal de regalos','Gift Terminal'],
+            holidayLootBox:['Caja navide\u00f1a','Holiday Box'],
             invoiceReceived:['Abono / retirada de cr\u00e9ditos','Credit deposit / withdrawal'], battleResults:['Misiones de la partida','Battle missions']};
         var match;
-        if (item.quest_id !== undefined && item.name_resolved === false) {
+        if (item.quest_id !== undefined && item.name_resolved === false && item.kind !== 'holidayAdvent') {
             return (state.language === 'en' ? 'Mission ' : 'Misi\u00f3n ') + item.quest_id;
         }
         if (names.hasOwnProperty(item.kind)) { return names[item.kind][state.language === 'en' ? 1 : 0]; }
@@ -2120,20 +2880,20 @@
     function renderRewards() {
         var rows = state.payload && state.payload.rewards ? state.payload.rewards : [];
         var viewport = document.getElementById('lc-rewards-viewport');
-        var top = viewport.scrollTop;
+        var top = viewport.scrollTop, list = nodes['rewards-list'];
         var index;
         var part;
         var receipt;
         var context;
-        while (nodes['rewards-list'].firstChild) { nodes['rewards-list'].removeChild(nodes['rewards-list'].firstChild); }
+        while (list.firstChild) { list.removeChild(list.firstChild); }
         for (index = 0; index < rows.length; index += 1) {
             receipt = rows[index];
             context = localizedLabel(receipt.time_label) + ' | ' + (receipt.included_in_battle ? t('Incluido en partida') : t('Movimiento adicional'));
             if (receipt.parts && receipt.parts.length) {
-                for (part = 0; part < receipt.parts.length; part += 1) { rewardRow(rewardTitle(receipt.parts[part]), receipt.parts[part].credits, context); }
-            } else { rewardRow(rewardTitle(receipt), receipt.credits, context); }
+                for (part = 0; part < receipt.parts.length; part += 1) { rewardRow(list, rewardTitle(receipt.parts[part]), receipt.parts[part].credits, context); }
+            } else { rewardRow(list, rewardTitle(receipt), receipt.credits, context); }
         }
-        if (!rows.length) { rewardRow(t('Los nuevos recibos de misiones y recompensas aparecer\u00e1n aqu\u00ed.'), null, t('Se registra el nombre cuando el juego permite identificarlo.')); }
+        if (!rows.length) { rewardRow(list, t('Los nuevos recibos de misiones y recompensas aparecer\u00e1n aqu\u00ed.'), null, t('Se registra el nombre cuando el juego permite identificarlo.')); }
         viewport.scrollTop = top;
         queueLayout();
     }
@@ -2145,11 +2905,7 @@
         var pending = number((payload.summary || {}).pending_battles);
         var net = ready() ? number(summary.net_credits) : null;
         var goalBase = ready() ? number(currentGoal().baseline) : null;
-        var savedGoal = currentGoal();
-        var hasGoal = number(savedGoal.target) !== null && savedGoal.target > 0;
-        var goalRemaining = ready() && hasGoal && number(payload.balance) !== null ? number(savedGoal.remaining) : null;
         var summaryNodes, statIndex;
-        if (goalRemaining !== null) { goalRemaining = Math.max(0, goalRemaining); }
         var balance = ready() ? number(payload.balance) : null;
         var message = typeof payload.message === 'string' ? t(payload.message) : '';
         var error = t(state.viewModeError || state.localError || (typeof payload.error === 'string' ? payload.error : ''));
@@ -2170,11 +2926,7 @@
         setText(nodes['goal-base-status'], !ready() ? t('Esperando tu cuenta') : goalBase === null ? t('Sin meta iniciada') : activeGoal(currentGoal()) ? t('Base de tu meta actual') : t('\u00daltima meta \u00b7 sin meta activa'));
         setText(nodes.balance, balance === null ? (ready() ? t('Pendiente') : '\u2014') : integerText(balance));
         colorNumber(nodes.balance, balance);
-        setText(nodes['goal-remaining'], integerText(goalRemaining));
-        colorNumber(nodes['goal-remaining'], goalRemaining);
-        setText(nodes['goal-remaining-status'], !ready() ? t('Esperando tu cuenta') : !hasGoal ? t('Sin meta activa') :
-            goalRemaining === null ? t('Saldo pendiente') : goalRemaining === 0 ? t('Meta alcanzada') : t('Para completar la meta'));
-        summaryNodes = [nodes['net-total'], nodes['goal-base'], nodes.balance, nodes['goal-remaining']];
+        summaryNodes = [nodes['net-total'], nodes['goal-base'], nodes.balance];
         for (statIndex = 0; statIndex < summaryNodes.length; statIndex += 1) {
             setClass(summaryNodes[statIndex], 'lc-value-long', summaryNodes[statIndex].textContent.length > 12);
         }
@@ -2184,8 +2936,12 @@
         setText(nodes.refresh, state.pendingRefresh ? t('Actualizando\u2026') : t('Actualizar'));
         disable(nodes['history-toggle'], !ready() || vehicleAwaiting());
         renderViewMode();
+        battleFlow.checkAt = 0;
+        syncBattleFlow();
         renderWidget();
         renderGoal();
+        renderBattleFlowIndicators();
+        queueBattleFlow();
         renderModeFilter();
         renderVehicleFilter();
         renderDetail();
@@ -2218,6 +2974,10 @@
             return;
         }
         acceptLanguage(payload);
+        if (!state.panelSizesLoaded && payload.panel_sizes && typeof payload.panel_sizes === 'object') {
+            state.panelSizes = payload.panel_sizes;
+            state.panelSizesLoaded = true;
+        }
         incomingViewMode = payload.view_mode;
         if (validViewMode(incomingViewMode)) {
             if (state.pendingViewMode !== null && state.pendingViewMode !== incomingViewMode &&
@@ -2386,6 +3146,8 @@
         if (code === 13) { return 'Enter'; }
         if (code === 40) { return 'ArrowDown'; }
         if (code === 38) { return 'ArrowUp'; }
+        if (code === 37) { return 'ArrowLeft'; }
+        if (code === 39) { return 'ArrowRight'; }
         if (code === 33) { return 'PageUp'; }
         if (code === 34) { return 'PageDown'; }
         if (code === 36) { return 'Home'; }
@@ -2524,7 +3286,25 @@
     }
     nodes.close.addEventListener('click', minimizePanel);
     nodes['widget-close'].addEventListener('click', minimizePanel);
-    nodes['minimized-restore'].addEventListener('click', function () { setViewMode('widget'); });
+    nodes['minimized-restore'].addEventListener('click', function () {
+        if (!dismissGoalCompletion()) { setViewMode('widget'); }
+    });
+    nodes['widget-celebration-ack'].addEventListener('click', dismissGoalCompletion);
+    nodes['goal-celebration-ack'].addEventListener('click', dismissGoalCompletion);
+    function dismissCompletionFromSurface(event) {
+        var target = event.target, role;
+        if (!state.celebration || inside(target, nodes['widget-drag-bar']) || inside(target, nodes['widget-chart']) ||
+                inside(target, nodes['drag-bar'])) { return; }
+        while (target && target !== event.currentTarget) {
+            role = target.getAttribute && target.getAttribute('role');
+            if (/^(BUTTON|INPUT|SELECT|TEXTAREA|A|LABEL)$/i.test(target.tagName) ||
+                    role === 'button' || role === 'scrollbar' || role === 'separator') { return; }
+            target = target.parentNode;
+        }
+        dismissGoalCompletion();
+    }
+    nodes.widget.addEventListener('click', dismissCompletionFromSurface);
+    nodes.details.addEventListener('click', dismissCompletionFromSurface);
     nodes['minimized-move'].addEventListener('mousedown', startWindowMove, false);
     function bindCircleHover(node) {
         node.addEventListener('mouseenter', enterCircle, false);
@@ -2559,8 +3339,31 @@
     nodes['drag-bar'].addEventListener('mousedown', startWindowMove, false);
     document.addEventListener('mousemove', updateWindowMove, false);
     document.addEventListener('mouseup', stopWindowMove, false);
+    var resizeHandles = nodes.window.querySelectorAll('.lc-resize-grip');
+    for (i = 0; i < resizeHandles.length; i += 1) {
+        resizeHandles[i].addEventListener('mousedown', startWindowResize, false);
+        resizeHandles[i].addEventListener('keydown', resizeFromKeyboard, false);
+    }
+    var resetSizeButtons = nodes.window.querySelectorAll('.lc-reset-panel-size');
+    for (i = 0; i < resetSizeButtons.length; i += 1) {
+        // Mouse use leaves the label dependent on hover. Tab focus can still reveal it.
+        resetSizeButtons[i].addEventListener('mousedown', function (event) { event.preventDefault(); });
+        resetSizeButtons[i].addEventListener('click', function () {
+            if (!nativeView() || state.connected) { commitPanelSize(null, null); }
+        });
+    }
     nodes.refresh.addEventListener('click', refreshPanel);
     nodes['archive-toggle'].addEventListener('click', toggleArchive);
+    nodes['archive-month-prev'].addEventListener('click', function () {
+        state.archiveCalendarMonth -= 1;
+        renderArchiveCalendar(archiveDays());
+        queueLayout();
+    });
+    nodes['archive-month-next'].addEventListener('click', function () {
+        state.archiveCalendarMonth += 1;
+        renderArchiveCalendar(archiveDays());
+        queueLayout();
+    });
     nodes['archive-retry'].addEventListener('click', function () { if (!state.archiveRequest) { requestArchive(); renderArchive(); } });
     function bindArchivePicker(kind) {
         nodes['archive-' + kind + '-toggle'].addEventListener('click', function () {
@@ -2666,6 +3469,7 @@
     }
     function dispose() {
         var index;
+        cancelBattleFrame();
         state.disposed = true; clearVehicleTimer(); clearArchiveTimer(); clearLanguageTimer(); cancelGoalCompletion();
         state.sizingGeneration += 1;
         if (state.sizingTimer !== null) { window.clearTimeout(state.sizingTimer); state.sizingTimer = null; }
@@ -2690,11 +3494,11 @@
         }
         document.removeEventListener('keydown', onDocumentKey);
         nodes.content.removeEventListener('scroll', renderGoalCompletion, false);
-        document.removeEventListener('visibilitychange', renderGoalCompletion, false);
+        document.removeEventListener('visibilitychange', onBattleVisibilityChanged, false);
     }
     window.addEventListener('unload', dispose);
     nodes.content.addEventListener('scroll', renderGoalCompletion, false);
-    document.addEventListener('visibilitychange', renderGoalCompletion, false);
+    document.addEventListener('visibilitychange', onBattleVisibilityChanged, false);
     scrollControl(nodes.content, document.getElementById('lc-content-track'), document.getElementById('lc-content-thumb'));
     scrollControl(nodes['history-options'], document.getElementById('lc-history-track'), document.getElementById('lc-history-thumb'));
     scrollControl(nodes['mode-options'], document.getElementById('lc-mode-track'), document.getElementById('lc-mode-thumb'));
@@ -2703,6 +3507,7 @@
         scrollControl(nodes['archive-' + archiveKinds[i] + '-options'], document.getElementById('lc-archive-' + archiveKinds[i] + '-track'), document.getElementById('lc-archive-' + archiveKinds[i] + '-thumb'));
     }
     scrollControl(nodes['archive-battle-options'], document.getElementById('lc-archive-battle-track'), document.getElementById('lc-archive-battle-thumb'));
+    scrollControl(nodes['archive-reward-options'], document.getElementById('lc-archive-reward-track'), document.getElementById('lc-archive-reward-thumb'));
 
     scrollControl(document.getElementById('lc-rewards-viewport'), document.getElementById('lc-rewards-track'), document.getElementById('lc-rewards-thumb'));
     window.addEventListener('resize', fitWindow);

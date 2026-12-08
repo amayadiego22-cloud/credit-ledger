@@ -3,8 +3,42 @@
 html, body { width:624px; height:208px; margin:0; overflow:hidden; background:transparent; }
 #credit-ledger-view { width:624px; height:208px; display:flex; flex-direction:row; align-items:center; justify-content:center; color:#e9e5d9; font-family:Arial,sans-serif; font-size:16px; line-height:1.4; pointer-events:none; }
 #credit-ledger-view * { box-sizing:border-box; }
-#credit-ledger-view .lc-window { display:flex; flex-direction:column; flex-shrink:0; width:624px; height:208px; max-width:100%; max-height:100%; background:rgba(13,16,18,0.84); border:1px solid rgba(169,158,119,0.42); border-radius:8px; box-shadow:0 8px 28px rgba(0,0,0,0.36); overflow:hidden; pointer-events:auto; }
-#credit-ledger-view .lc-view-details { background:rgba(13,17,20,0.96); border-color:rgba(189,168,107,0.32); border-radius:8px; }
+#credit-ledger-view .lc-window { display:flex; flex-direction:column; flex-shrink:0; width:624px; height:208px; max-width:100%; max-height:100%; background-color:#101719; background-image:linear-gradient(145deg,#1a2225,#101719 68%); border:1px solid #3d4846; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,0.36); overflow:hidden; pointer-events:auto; }
+#credit-ledger-view .lc-window { position:relative; }
+#credit-ledger-view button.lc-resize-grip {
+    position:absolute; z-index:12; display:block; width:24px; height:24px;
+    padding:0; margin:0; border:0; background:transparent; border-radius:0;
+}
+#credit-ledger-view .lc-view-minimized button.lc-resize-grip { display:none; }
+#credit-ledger-view .lc-resize-grip span {
+    position:absolute; width:9px; height:9px; color:rgba(216,195,136,0.52); pointer-events:none;
+}
+#credit-ledger-view .lc-resize-grip:hover span,
+#credit-ledger-view .lc-resize-grip:focus span,
+#credit-ledger-view .lc-resizing .lc-resize-grip span { color:#e5bd59; }
+#credit-ledger-view button.lc-resize-top-left { left:0; top:0; cursor:nwse-resize; }
+#credit-ledger-view button.lc-resize-top-right { right:0; top:0; cursor:nesw-resize; }
+#credit-ledger-view button.lc-resize-bottom-left { left:0; bottom:0; cursor:nesw-resize; }
+#credit-ledger-view button.lc-resize-bottom-right { right:0; bottom:0; cursor:nwse-resize; }
+#credit-ledger-view .lc-resize-top-left span { left:5px; top:5px; border-left:2px solid; border-top:2px solid; }
+#credit-ledger-view .lc-resize-top-right span { right:5px; top:5px; border-right:2px solid; border-top:2px solid; }
+#credit-ledger-view .lc-resize-bottom-left span { left:5px; bottom:5px; border-left:2px solid; border-bottom:2px solid; }
+#credit-ledger-view .lc-resize-bottom-right span { right:5px; bottom:5px; border-right:2px solid; border-bottom:2px solid; }
+#credit-ledger-view button.lc-reset-panel-size {
+    position:relative; z-index:3; width:32px; height:32px; padding:0; margin-right:8px;
+    color:#e1eddd; background:#202c27; border-color:#4e5c50; border-radius:6px;
+}
+#credit-ledger-view .lc-reset-panel-size svg { pointer-events:none; }
+#credit-ledger-view .lc-reset-panel-size-label {
+    position:absolute; right:100%; top:-1px; height:32px; width:0;
+    overflow:hidden; opacity:0; border:1px solid transparent; border-radius:4px 0 0 4px;
+    background:#202c27; color:#e1eddd; font-size:11px; line-height:30px; text-align:center;
+    white-space:nowrap; pointer-events:none; transition:width 160ms ease-out, opacity 120ms ease-out;
+}
+#credit-ledger-view .lc-reset-panel-size:hover .lc-reset-panel-size-label,
+#credit-ledger-view .lc-reset-panel-size:focus .lc-reset-panel-size-label {
+    width:120px; opacity:1; border-color:#a5c395;
+}
 #credit-ledger-view .lc-view-minimized { border:0; background:transparent; border-radius:0; box-shadow:none; pointer-events:none; }
 #credit-ledger-view .lc-minimized { position:relative; display:flex; width:184px; height:144px; pointer-events:none; }
 #credit-ledger-view .lc-minimized-drag-bar { position:absolute; left:8px; top:24px; width:112px; height:112px; border-radius:56px; background:rgba(13,17,20,0.94); user-select:none; pointer-events:none; }
@@ -20,9 +54,8 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-minimized-move:focus { box-shadow:inset 0 0 0 1px #d9bb72; }
 #credit-ledger-view .lc-circle-hover .lc-minimized-drag-bar, #credit-ledger-view .lc-circle-dragging .lc-minimized-drag-bar, #credit-ledger-view .lc-circle-keyboard .lc-minimized-drag-bar { background:rgba(34,48,39,0.98); box-shadow:inset 0 0 0 1px #d9bb72; }
 #credit-ledger-view .lc-details { display:flex; flex-direction:column; width:100%; height:100%; }
-#credit-ledger-view .lc-header { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; height:96px; flex-shrink:0; padding:16px 24px; border-bottom:1px solid rgba(189,168,107,0.18); background:rgba(20,26,29,0.96); cursor:move; user-select:none; }
-#credit-ledger-view .lc-brand-mark { display:flex; align-items:center; justify-content:center; width:48px; height:48px; flex-shrink:0; margin-right:16px; border:1px solid rgba(201,171,98,0.5); border-radius:24px; color:#dec384; background:rgba(201,171,98,0.07); font-size:13px; letter-spacing:1px; }
-#credit-ledger-view .lc-heading { display:flex; flex-direction:column; width:60%; flex-grow:1; flex-shrink:1; }
+#credit-ledger-view .lc-header { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; height:80px; flex-shrink:0; padding:16px 24px; border-bottom:1px solid #34403d; cursor:move; user-select:none; }
+#credit-ledger-view .lc-heading { display:flex; flex-direction:column; width:60%; min-width:0; flex-grow:1; flex-shrink:1; }
 #credit-ledger-view .lc-header-actions { display:flex; flex-direction:row; align-items:center; flex-shrink:0; }
 #credit-ledger-view .lc-language-controls { display:flex; flex-direction:column; align-items:flex-start; width:168px; margin-right:16px; flex-shrink:0; cursor:default; }
 #credit-ledger-view .lc-language-label { margin-bottom:3px; color:#9ea8a4; font-size:10px; line-height:12px; letter-spacing:0.5px; }
@@ -30,94 +63,100 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-language { width:80px; height:32px; padding:0 8px; font-size:11px; background:transparent; color:#aeb9b4; border-color:rgba(174,184,178,0.24); }
 #credit-ledger-view .lc-language + .lc-language { margin-left:8px; }
 #credit-ledger-view .lc-language-active { color:#ead18b; border-color:rgba(201,171,98,0.65); background:rgba(201,171,98,0.12); }
-#credit-ledger-view .lc-language-feedback { display:flex; flex-direction:row; align-items:center; width:100%; height:30px; flex-shrink:0; }
+#credit-ledger-view .lc-language-feedback { display:flex; flex-direction:row; align-items:center; width:100%; flex-shrink:0; }
 #credit-ledger-view .lc-scroll-viewport { overflow-anchor:none; }
 #credit-ledger-view .lc-language-feedback .lc-foot { width:0; flex-grow:1; flex-shrink:1; margin:0; }
 #credit-ledger-view .lc-language-retry { width:82px; height:28px; margin:3px 0 8px 16px; font-size:11px; background:transparent; }
 #credit-ledger-view .lc-back-widget { width:144px; height:40px; margin-right:8px; background:transparent; border-color:rgba(174,184,178,0.25); color:#c7ceca; }
-#credit-ledger-view .lc-eyebrow { color:#b8a675; font-size:10px; letter-spacing:1.3px; }
-#credit-ledger-view .lc-title { padding:0; margin:8px 0 0; color:#f0ede2; font-size:24px; line-height:1.2; font-weight:normal; }
+#credit-ledger-view .lc-eyebrow { color:#e6d095; font-size:11px; font-weight:bold; letter-spacing:1.2px; }
+#credit-ledger-view .lc-title { padding:0; margin:4px 0 0; color:#eff2e9; font-size:22px; line-height:1.2; font-weight:bold; }
 #credit-ledger-view button { display:flex; flex-direction:row; align-items:center; justify-content:center; flex-shrink:0; font-family:Arial,sans-serif; font-size:13px; color:#e9e5d9; cursor:pointer; border:1px solid rgba(174,184,178,0.25); border-radius:4px; background:#20292b; outline:none; }
 #credit-ledger-view button:hover { background:#2a3537; border-color:rgba(201,171,98,0.6); }
 #credit-ledger-view button:focus { border-color:#e5bd59; }
 #credit-ledger-view .lc-close { width:32px; height:40px; padding:0; color:#c6c9b6; background:transparent; border-color:transparent; font-size:22px; }
-#credit-ledger-view .lc-widget { position:relative; display:flex; flex-direction:column; width:100%; height:100%; padding:16px; }
+#credit-ledger-view .lc-widget { position:relative; display:flex; flex-direction:column; width:100%; height:100%; padding:12px 16px; }
 #credit-ledger-view .lc-widget > div { flex-shrink:0; }
 #credit-ledger-view .lc-widget-header { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; height:32px; cursor:move; user-select:none; }
-#credit-ledger-view .lc-widget-title { color:#c6b780; font-size:11px; letter-spacing:1.2px; }
+#credit-ledger-view .lc-widget-title { color:#e6d095; font-size:11px; font-weight:bold; letter-spacing:1.2px; }
 #credit-ledger-view .lc-widget-actions { display:flex; flex-direction:row; align-items:center; height:32px; }
 #credit-ledger-view .lc-widget-details { width:96px; height:32px; padding:0 8px; font-size:11px; color:#d6d3c9; background:transparent; border-color:rgba(158,161,153,0.30); }
 #credit-ledger-view .lc-widget-close { width:32px; height:32px; padding:0; margin-left:8px; color:#b4b7b3; background:transparent; border-color:transparent; font-size:22px; }
-#credit-ledger-view .lc-widget-metrics { display:flex; flex-direction:row; align-items:center; width:100%; height:64px; flex-grow:1; min-height:0;  flex-shrink:1;}
-#credit-ledger-view .lc-widget-percent { width:128px; flex-shrink:0; color:#e5c679; font-size:32px; line-height:1; letter-spacing:-0.8px; }
-#credit-ledger-view .lc-widget-numbers { display:flex; flex-direction:column; justify-content:center; width:0; flex-basis:0px; flex-grow:1; flex-shrink:1; min-width:0; }
-#credit-ledger-view .lc-widget-progress { display:flex; flex-direction:row; align-items:baseline; width:100%; min-height:24px; color:#eeeae0; font-size:18px; line-height:1.25; }
+#credit-ledger-view .lc-widget-metrics { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; min-height:32px; flex-grow:1; flex-shrink:1; }
+#credit-ledger-view .lc-widget-percent { width:104px; flex-shrink:0; color:#e6d095; font-size:32px; line-height:1; font-weight:bold; font-variant-numeric:tabular-nums; letter-spacing:-0.8px; }
+#credit-ledger-view .lc-widget-progress { display:flex; flex-direction:row; align-items:baseline; justify-content:flex-end; width:0; flex-basis:0; flex-grow:1; flex-shrink:1; min-width:0; color:#eff2e9; font-size:18px; line-height:1.25; font-variant-numeric:tabular-nums; }
 #credit-ledger-view .lc-widget-progress-long { font-size:15px; }
-#credit-ledger-view .lc-widget-status { display:flex; flex-direction:row; align-items:baseline; width:100%; min-height:15px; margin-top:8px; color:#aeb5b3; font-size:11px; line-height:1.3; }
-#credit-ledger-view .lc-widget-chart { display:flex; flex-direction:column; width:100%; height:32px; cursor:move; user-select:none; }
-#credit-ledger-view .lc-widget-meter { width:100%; height:12px; background:rgba(199,204,201,0.16); border-radius:6px; overflow:hidden; }
-#credit-ledger-view .lc-widget-fill { width:0; height:12px; background:#98d57b; }
-#credit-ledger-view .lc-widget-marks { display:flex; flex-direction:row; width:100%; height:15px; margin-top:3px; }
-#credit-ledger-view .lc-widget-mark { width:10%; height:12px; padding-right:1px; border-right:1px solid rgba(185,187,178,0.18); color:#7f8986; text-align:right; font-size:9px; line-height:10px; }
+#credit-ledger-view .lc-widget-status-row { width:100%; height:32px; margin:4px 0 0; }
+#credit-ledger-view .lc-widget-status, #credit-ledger-view .lc-goal-status { display:flex; flex-direction:row; align-items:center; width:100%; padding:0 8px; border-radius:8px; background:#202a28; color:#e2eadf; font-size:13px; line-height:1.3; }
+#credit-ledger-view .lc-widget-status { height:32px; }
+#credit-ledger-view .lc-widget-status.lc-amount-line, #credit-ledger-view .lc-goal-status.lc-amount-line { align-items:center; }
+#credit-ledger-view .lc-widget-status .lc-text-part:first-child, #credit-ledger-view .lc-goal-status .lc-text-part:first-child { margin-right:auto; }
+#credit-ledger-view .lc-widget-status .lc-amount, #credit-ledger-view .lc-goal-status .lc-amount { margin-right:4px; }
+#credit-ledger-view .lc-widget-chart { display:flex; flex-direction:column; width:100%; height:26px; cursor:move; user-select:none; }
+#credit-ledger-view .lc-widget-meter { width:100%; height:12px; background:#303d39; border-radius:6px; overflow:hidden; }
+#credit-ledger-view .lc-widget-fill, #credit-ledger-view .lc-fill { width:0; height:12px; border-radius:6px; background-color:#a9e47c; background-image:linear-gradient(90deg,#68a751,#a9e47c); }
+#credit-ledger-view .lc-widget-marks { display:flex; flex-direction:row; width:100%; height:12px; margin-top:2px; }
+#credit-ledger-view .lc-widget-mark { width:10%; height:12px; padding-right:1px; color:#b9c5bc; text-align:right; font-size:9px; line-height:12px; }
 #credit-ledger-view .lc-widget-mark-last { border-right:none; padding-right:0; }
-#credit-ledger-view .lc-widget-footer { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; height:32px; padding-top:8px; border-top:1px solid rgba(174,184,178,0.14); font-size:11px; }
-#credit-ledger-view .lc-widget-period { display:flex; flex-direction:row; align-items:baseline; width:65%; color:#aeb6b2; }
-#credit-ledger-view .lc-widget-balance { width:35%; color:#c7ceca; text-align:right; }
-#credit-ledger-view .lc-widget-complete .lc-widget-fill { background:#98d57b; }
-#credit-ledger-view .lc-widget-complete .lc-widget-status { color:#d5c28f; }
+#credit-ledger-view .lc-widget-footer { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; height:24px; margin-top:8px; padding-top:4px; border-top:1px solid #37443d; font-size:11px; }
+#credit-ledger-view .lc-widget-period { display:flex; flex-direction:row; align-items:baseline; width:65%; color:#b9c5bc; }
+#credit-ledger-view .lc-widget-balance { width:35%; color:#c7ceca; text-align:right; font-variant-numeric:tabular-nums; }
+#credit-ledger-view .lc-widget-complete .lc-widget-status { color:#c4eea8; }
 #credit-ledger-view .lc-widget-negative .lc-widget-status { color:#f07171; }
-/* Two small, finite bursts stay inside the existing goal surface. */
-#credit-ledger-view .lc-celebration-sparks { position:absolute; display:block; left:0; top:30px; width:100%; height:94px; overflow:hidden; pointer-events:none; }
-#credit-ledger-view .lc-spark-burst { position:absolute; display:block; left:22%; top:49%; width:1px; height:1px; pointer-events:none; }
-#credit-ledger-view .lc-spark-burst-second { left:79%; top:38%; }
-#credit-ledger-view .lc-spark { position:absolute; display:block; left:0; top:0; width:3px; height:3px; border-radius:2px; background:#8dd36a; opacity:0; pointer-events:none; animation-duration:950ms; animation-iteration-count:1; animation-timing-function:ease-out; animation-fill-mode:both; }
-#credit-ledger-view .lc-spark-burst-second .lc-spark { animation-delay:180ms; }
-#credit-ledger-view .lc-spark-warm { background:#d4bd78; }
-#credit-ledger-view .lc-spark-0 { animation-name:lc-spark-n; }
-#credit-ledger-view .lc-spark-1 { animation-name:lc-spark-ne; }
-#credit-ledger-view .lc-spark-2 { animation-name:lc-spark-e; }
-#credit-ledger-view .lc-spark-3 { animation-name:lc-spark-se; }
-#credit-ledger-view .lc-spark-4 { animation-name:lc-spark-s; }
-#credit-ledger-view .lc-spark-5 { animation-name:lc-spark-sw; }
-#credit-ledger-view .lc-spark-6 { animation-name:lc-spark-w; }
-#credit-ledger-view .lc-spark-7 { animation-name:lc-spark-nw; }
-@keyframes lc-spark-n { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(0,-29px); } }
-@keyframes lc-spark-ne { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(25px,-23px); } }
-@keyframes lc-spark-e { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(34px,0); } }
-@keyframes lc-spark-se { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(24px,23px); } }
-@keyframes lc-spark-s { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(0,31px); } }
-@keyframes lc-spark-sw { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(-22px,24px); } }
-@keyframes lc-spark-w { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(-33px,0); } }
-@keyframes lc-spark-nw { 0% { opacity:0; transform:translate(0,0); } 15% { opacity:0.65; } 100% { opacity:0; transform:translate(-25px,-22px); } }
-#credit-ledger-view .lc-widget-celebrating .lc-widget-status, #credit-ledger-view .lc-goal-celebrating #lc-remaining { color:#8dd36a; }
-#credit-ledger-view .lc-widget-celebrating .lc-widget-fill, #credit-ledger-view .lc-goal-celebrating .lc-fill { background:#8dd36a; }
-#credit-ledger-view .lc-goal-progress .lc-celebration-sparks { top:0; height:108px; }
-@media (prefers-reduced-motion:reduce) { #credit-ledger-view .lc-celebration-sparks { display:none; } }
+/* Each two-second cycle leaves a quiet interval between pulses. */
+#credit-ledger-view .lc-window-celebrating { position:relative; border-color:rgba(150,212,122,0.48); }
+#credit-ledger-view .lc-minimized-celebrating .lc-minimized-goal-label { color:#a4e58f; font-size:10px; font-weight:bold; }
+#credit-ledger-view .lc-celebration-ack { justify-content:flex-start; width:100%; min-width:0; height:32px; padding:0 8px; border:1px solid transparent; border-left:3px solid #a5e679; border-radius:8px; color:#e2eadf; background-color:#29462d; background-image:linear-gradient(95deg,#31552d,#203c29); font-weight:bold; white-space:nowrap; overflow:hidden; }
+#credit-ledger-view .lc-celebration-ack:hover, #credit-ledger-view .lc-celebration-ack:focus { border-color:#a3df86; background-color:#31552d; }
+#credit-ledger-view .lc-widget-celebration-ack { font-size:12px; }
+#credit-ledger-view .lc-goal-completion-status { width:100%; height:40px; margin:4px 0 8px; }
+#credit-ledger-view .lc-goal-celebration-ack { height:40px; }
+#credit-ledger-view .lc-celebration-check { display:flex; align-items:center; justify-content:center; width:22px; height:22px; flex-shrink:0; margin-right:8px; border-radius:11px; color:#1d341b; background:#a6e47c; font-size:13px; }
+#credit-ledger-view .lc-celebration-label { flex-shrink:0; }
+#credit-ledger-view .lc-celebration-excess { flex-grow:1; min-width:0; margin-left:8px; overflow:hidden; text-overflow:ellipsis; color:#a4e58f; text-align:right; font-weight:normal; }
+/* Pulse only the small success accent. The card and its border stay still. */
+#credit-ledger-view .lc-celebration-check { position:relative; }
+#credit-ledger-view .lc-widget-celebrating .lc-celebration-check::after,
+#credit-ledger-view .lc-goal-celebrating .lc-celebration-check::after,
+#credit-ledger-view .lc-minimized-celebrating .lc-minimized-drag-bar::after {
+    content:""; position:absolute; display:block; top:0; right:0; bottom:0; left:0;
+    border:2px solid #deffd1; border-radius:50%; opacity:0; pointer-events:none;
+    animation:lc-completion-pulse 2000ms ease-out infinite;
+}
+#credit-ledger-view .lc-completion-quiet .lc-celebration-check::after,
+#credit-ledger-view .lc-completion-quiet .lc-minimized-drag-bar::after { animation:none; }
+@keyframes lc-completion-pulse { 0%, 25%, 100% { opacity:0; } 6% { opacity:0.9; } }
+@media (prefers-reduced-motion:reduce) {
+    #credit-ledger-view .lc-widget-celebrating .lc-celebration-check::after,
+    #credit-ledger-view .lc-goal-celebrating .lc-celebration-check::after,
+    #credit-ledger-view .lc-minimized-celebrating .lc-minimized-drag-bar::after { animation:none; }
+}
 #credit-ledger-view .lc-body { display:flex; flex-direction:row; width:100%; flex-grow:1; flex-shrink:1; flex-basis:0px; min-height:0; }
 #credit-ledger-view .lc-scroll-frame { position:relative; }
 #credit-ledger-view .lc-scroll-viewport { overflow:hidden; }
 #credit-ledger-view .lc-content { display:flex; flex-direction:column; align-items:stretch; width:100%; height:100%; padding:24px 32px 24px 24px; }
 #credit-ledger-view .lc-content > div { flex-shrink:0; }
-#credit-ledger-view .lc-status-row { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; min-height:24px; margin-bottom:16px; }
+#credit-ledger-view .lc-status-row { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; min-height:24px; margin-bottom:8px; }
 #credit-ledger-view .lc-status { width:80%; color:#99a5a5; font-size:12px; }
 #credit-ledger-view .lc-link-button { width:88px; height:28px; color:#cfc591; background:transparent; }
 #credit-ledger-view .lc-banner { padding:8px 16px; margin-bottom:16px; color:#f1a397; background:#3a2822; border:1px solid #70483c; font-size:12px; }
 #credit-ledger-view .lc-summary { display:flex; flex-direction:row; width:100%; margin-bottom:24px; }
-#credit-ledger-view .lc-stat { display:flex; flex-direction:column; width:24.175%; min-width:0; padding:16px; margin-left:1.1%; background:rgba(174,184,178,0.04); border:1px solid rgba(174,184,178,0.15); border-radius:8px; flex-shrink:0; }
-#credit-ledger-view .lc-stat-first { margin-left:0; border-color:rgba(201,171,98,0.32); background:rgba(201,171,98,0.04); }
-#credit-ledger-view .lc-stat-remaining { border-color:rgba(201,171,98,0.25); background:rgba(201,171,98,0.035); }
+#credit-ledger-view .lc-stat { display:flex; flex-direction:column; width:24.175%; min-width:0; padding:16px; margin-left:1.1%; background:#1b2524; border:1px solid #34403d; border-radius:8px; flex-shrink:0; }
+#credit-ledger-view .lc-stat-first { margin-left:0; }
 #credit-ledger-view .lc-stat .lc-label { min-height:32px; font-size:12px; }
 #credit-ledger-view .lc-stat-context { margin-top:8px; color:#b1bdb8; font-size:12px; }
 #credit-ledger-view .lc-stat-note { margin-top:8px; color:#8c9997; font-size:11px; }
 #credit-ledger-view .lc-label { color:#aeb9b5; font-size:14px; }
 #credit-ledger-view .lc-value { margin-top:8px; color:#e9e5d9; font-size:28px; line-height:1.2; white-space:nowrap; }
 #credit-ledger-view .lc-value-long { font-size:18px; }
+#credit-ledger-view .lc-stat .lc-value { font-size:21px; font-weight:bold; font-variant-numeric:tabular-nums; }
+#credit-ledger-view .lc-stat .lc-value-long { font-size:17px; }
 #credit-ledger-view .lc-panel { display:flex; flex-direction:column; width:100%; flex-shrink:0; padding:24px; margin-top:24px; background:rgba(174,184,178,0.035); border:1px solid rgba(174,184,178,0.15); border-radius:8px; }
 #credit-ledger-view .lc-panel > div { flex-shrink:0; }
-#credit-ledger-view .lc-goal { display:flex; flex-direction:column; width:100%; margin-top:0; padding:24px; background:rgba(201,171,98,0.035); border-color:rgba(201,171,98,0.3); }
+#credit-ledger-view .lc-goal { display:flex; flex-direction:column; width:100%; margin-top:0; padding:24px; background:#182220; border-color:#3a473c; }
 #credit-ledger-view .lc-goal > div { flex-shrink:0; }
 #credit-ledger-view .lc-section-title { color:#ece8dc; font-size:16px; }
-#credit-ledger-view .lc-goal-title { margin-bottom:16px; color:#d9be79; }
+#credit-ledger-view .lc-goal-title { margin-bottom:8px; color:#e6d095; font-weight:bold; }
+#credit-ledger-view #lc-target-label { margin-top:16px; padding-top:16px; border-top:1px solid #37443d; }
 #credit-ledger-view .lc-field-label { margin-bottom:8px; }
 #credit-ledger-view .lc-target-field { display:flex; flex-direction:row; width:100%; height:48px; }
 #credit-ledger-view .lc-target { display:flex; width:85%; height:48px; flex-shrink:1; flex-grow:1; padding:8px 16px; border:1px solid rgba(189,168,107,0.32); border-radius:8px; background:rgba(5,10,13,0.5); color:#f0ede0; font-family:Arial,sans-serif; font-size:22px; outline:none; }
@@ -137,14 +176,15 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-goal-reset-help { flex-shrink:1; width:0; flex-basis:0; flex-grow:1; padding-left:16px; }
 #credit-ledger-view .lc-disabled, #credit-ledger-view .lc-disabled:hover { color:#828d88; background:rgba(174,184,178,0.04); border-color:rgba(174,184,178,0.15); }
 #credit-ledger-view .lc-input-error { margin-top:8px; color:#f1a397; font-size:12px; }
-#credit-ledger-view .lc-goal-progress { position:relative; display:flex; flex-direction:column; width:100%; margin-top:24px; padding-top:16px; border-top:1px solid rgba(189,168,107,0.18); }
+#credit-ledger-view .lc-goal-progress { position:relative; display:flex; flex-direction:column; width:100%; }
 #credit-ledger-view .lc-progress-line { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; }
 #credit-ledger-view .lc-progress-text { width:78%; color:#e1dfcb; font-size:19px; }
-#credit-ledger-view .lc-percent { width:20%; text-align:right; color:#dec384; font-size:28px; line-height:1.2; }
-#credit-ledger-view .lc-meter { display:flex; flex-direction:row; width:100%; height:12px; margin:8px 0 0; background:rgba(199,204,201,0.16); border-radius:6px; overflow:hidden; }
-#credit-ledger-view .lc-fill { width:0; height:12px; background:#98d57b; flex-shrink:0; }
+#credit-ledger-view .lc-percent { width:20%; text-align:right; color:#e6d095; font-size:24px; line-height:1.2; font-weight:bold; font-variant-numeric:tabular-nums; }
+#credit-ledger-view .lc-meter { display:flex; flex-direction:row; width:100%; height:12px; margin:8px 0 0; background:#303d39; border-radius:6px; overflow:hidden; }
+#credit-ledger-view .lc-fill { flex-shrink:0; }
 #credit-ledger-view .lc-detail-marks { display:flex; flex-direction:row; width:100%; height:17px; margin-top:4px; margin-bottom:8px; }
 #credit-ledger-view .lc-foot { color:#9eada8; font-size:13px; }
+#credit-ledger-view .lc-goal-status { height:40px; color:#e2eadf; }
 #credit-ledger-view .lc-base-note { margin-top:8px; color:#afab92; }
 #credit-ledger-view .lc-detail-header { display:flex; flex-direction:column; align-items:flex-start; width:100%; margin:0 0 16px; }
 #credit-ledger-view .lc-history-picker { position:relative; width:100%; margin-top:8px; }
@@ -197,6 +237,23 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-tank-info { display:flex; flex-direction:column; padding-left:16px; flex-grow:1; min-width:0; }
 #credit-ledger-view .lc-tank-name { font-size:22px; color:#eae7dc; }
 #credit-ledger-view .lc-tank-tier { align-self:flex-start; font-size:12px; color:#d9bd72; margin-top:8px; padding:3px 8px; border:1px solid rgba(201,171,98,0.25); border-radius:3px; background:rgba(201,171,98,0.06); }
+#credit-ledger-view .lc-tank-finance-card { flex-direction:column; align-items:stretch; }
+#credit-ledger-view .lc-tank-card-header { display:flex; flex-direction:row; align-items:center; width:100%; min-height:88px; flex-shrink:0; }
+#credit-ledger-view .lc-tank-card-header .lc-tank-info { width:0; flex-basis:0; flex-shrink:1; }
+#credit-ledger-view .lc-tank-result { width:176px; flex-shrink:0; margin-left:16px; text-align:right; font-size:20px; white-space:nowrap; }
+#credit-ledger-view .lc-tank-result.lc-muted { font-size:12px; color:#95a69c; }
+#credit-ledger-view .lc-tank-expand { width:40px; height:40px; flex-shrink:0; margin-left:16px; padding:0; font-size:24px; color:#d9bd72; }
+#credit-ledger-view .lc-tank-finance-body { display:flex; flex-direction:column; width:100%; padding:8px 0; border-top:1px solid rgba(174,184,178,0.12); }
+#credit-ledger-view .lc-vehicle-breakdown-missing { margin:0 0 8px; }
+@media (max-width:600px) {
+ #credit-ledger-view .lc-tank-finance-card .lc-tank-card-header { position:relative; flex-wrap:wrap; min-height:104px; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-art, #credit-ledger-view .lc-tank-card-header .lc-tank-art img { width:72px; height:56px; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-info { padding-left:8px; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-name { font-size:18px; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-result { width:100%; flex-basis:100%; height:40px; margin:8px 0 0; padding-right:56px; text-align:left; font-size:18px; align-items:center; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-result.lc-neutral { font-size:12px; }
+ #credit-ledger-view .lc-tank-card-header .lc-tank-expand { position:absolute; right:0; bottom:0; margin:0; }
+}
 #credit-ledger-view .lc-history-battle .lc-tank-art, #credit-ledger-view .lc-history-battle .lc-tank-art img { width:88px; height:48px; }
 #credit-ledger-view .lc-costs, #credit-ledger-view .lc-wallet { display:flex; flex-direction:column; width:100%; }
 #credit-ledger-view .lc-cost-row { display:flex; flex-direction:row; align-items:center; justify-content:space-between; width:100%; min-height:40px; padding:8px 0; border-bottom:1px solid rgba(174,184,178,0.07); flex-shrink:0; }
@@ -242,7 +299,6 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-positive { color:#8dd36a; }
 #credit-ledger-view .lc-negative { color:#f07171; }
 #credit-ledger-view .lc-muted { color:#a5ac97; }
-#credit-ledger-view .lc-fill-complete { background:#a6cf91; }
 #credit-ledger-view .lc-hidden { display:none; }
 @media (max-width:1000px) {
  #credit-ledger-view .lc-summary { flex-direction:row; flex-wrap:wrap;  margin-bottom:24px;}
@@ -250,10 +306,9 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
  #credit-ledger-view .lc-stat:nth-child(even) { margin-left:1.1%; }
 }
 @media (max-width:600px) {
- #credit-ledger-view .lc-brand-mark { display:none;  width:48px; height:48px; border-radius:24px;}
- #credit-ledger-view .lc-header { height:96px; padding:16px 24px; flex-direction:column; align-items:flex-start; }
+ #credit-ledger-view .lc-header { height:auto; min-height:96px; padding:16px 24px; flex-direction:column; align-items:flex-start; }
  #credit-ledger-view .lc-heading { width:100%; flex-grow:0; margin-bottom:8px; }
- #credit-ledger-view .lc-title { font-size:24px;  margin:8px 0 0;}
+ #credit-ledger-view .lc-title { font-size:20px; }
  #credit-ledger-view .lc-content { padding:24px 32px 24px 24px; }
  #credit-ledger-view .lc-summary { flex-direction:column;  margin-bottom:24px;}
  #credit-ledger-view .lc-stat { width:100%; padding:16px; margin-left:0; margin-bottom:8px;  border-radius:8px;}
@@ -275,24 +330,19 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
  #credit-ledger-view .lc-percent { font-size:22px; }
  #credit-ledger-view .lc-header-actions { width:100%; justify-content:flex-end; }
  #credit-ledger-view .lc-language-controls { margin-right:16px;  width:168px;}
- #credit-ledger-view .lc-back-widget { width:144px; height:40px; font-size:11px; margin-right:4px; }
+ #credit-ledger-view .lc-back-widget { width:108px; height:40px; font-size:11px; margin-right:4px; }
  #credit-ledger-view .lc-header-actions .lc-close { width:30px; }
 }
 @media (max-width:479px) {
- #credit-ledger-view .lc-header { height:96px;  padding:16px 24px;}
- #credit-ledger-view .lc-language-controls { width:168px; margin-right:16px; }
- #credit-ledger-view .lc-language-buttons { width:168px;  height:32px;}
- #credit-ledger-view .lc-language { width:80px; font-size:10px;  height:32px; padding:0 8px;}
+ #credit-ledger-view .lc-language-controls { width:120px; margin-right:8px; }
+ #credit-ledger-view .lc-language-buttons { width:120px; height:32px; }
+ #credit-ledger-view .lc-language { width:56px; font-size:10px; height:32px; padding:0 4px; }
  #credit-ledger-view .lc-eyebrow { display:none; }
- #credit-ledger-view .lc-widget { padding:16px; }
  #credit-ledger-view .lc-widget-title { font-size:9px; letter-spacing:0.7px; }
- #credit-ledger-view .lc-widget-percent { width:128px; font-size:32px; }
- #credit-ledger-view .lc-widget-progress { font-size:18px;  min-height:24px;}
- #credit-ledger-view .lc-widget-progress-long { font-size:12px; }
  #credit-ledger-view .lc-widget .lc-widget-progress-long { flex-wrap:wrap; }
  #credit-ledger-view .lc-widget .lc-widget-status.lc-amount-line { flex-wrap:wrap; }
- #credit-ledger-view .lc-widget-status { font-size:10px;  margin-top:8px;}
- #credit-ledger-view .lc-widget-footer { flex-direction:column; align-items:flex-start; height:32px; padding-top:8px; }
+ #credit-ledger-view .lc-widget-status { font-size:11px; }
+ #credit-ledger-view .lc-widget-footer { flex-direction:column; align-items:flex-start; height:40px; }
  #credit-ledger-view .lc-widget-period, #credit-ledger-view .lc-widget-balance { width:100%; text-align:left; }
 }
 
@@ -318,12 +368,83 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-archive-battles { display:flex; flex-direction:column; width:100%; height:56px; border:1px solid rgba(174,184,178,0.16); border-radius:5px; background:#161e21; }
 #credit-ledger-view .lc-archive-detail-title { width:100%; margin-top:16px; color:#d6c896; }
 #credit-ledger-view .lc-archive-battles .lc-history-option { width:100%; }
+#credit-ledger-view .lc-archive-calendar {
+    display:flex; flex-direction:column; width:100%; margin:8px 0 16px; padding:12px;
+    border:1px solid #34403d; border-radius:8px; background:#141c1d;
+}
+#credit-ledger-view .lc-calendar-title { margin:0 0 8px; color:#e6d095; font-size:13px; font-weight:bold; }
+#credit-ledger-view .lc-calendar-scope { width:100%; margin:0 0 8px; }
+#credit-ledger-view #lc-archive-rewards { width:100%; margin-top:8px; }
+#credit-ledger-view #lc-archive-rewards .lc-rewards-box { margin-top:8px; }
+#credit-ledger-view .lc-calendar-navigation {
+    display:flex; flex-direction:row; align-items:center; justify-content:space-between;
+    width:100%; height:32px; margin-bottom:8px;
+}
+#credit-ledger-view button.lc-calendar-month-button {
+    width:32px; height:32px; padding:0; border-radius:6px;
+    color:#e6d095; background:#1e2a26; border-color:#48544a; font-size:20px;
+}
+#credit-ledger-view button.lc-calendar-month-button:focus,
+#credit-ledger-view button.lc-calendar-month-button:hover { border-color:#e6d095; }
+#credit-ledger-view button.lc-calendar-month-button:disabled {
+    color:#78857d; background:#192120; border-color:#2c3832; cursor:default;
+}
+#credit-ledger-view .lc-calendar-month {
+    display:flex; justify-content:center; align-items:center; flex-grow:1;
+    min-width:0; color:#e2eadf; text-align:center; font-size:14px; font-weight:bold;
+}
+#credit-ledger-view .lc-calendar-days { display:flex; flex-direction:column; width:100%; }
+#credit-ledger-view .lc-calendar-weekdays,
+#credit-ledger-view .lc-calendar-week { display:flex; flex-direction:row; width:100%; }
+#credit-ledger-view .lc-calendar-weekday,
+#credit-ledger-view .lc-calendar-week .lc-calendar-day {
+    width:0; min-width:0; margin:2px; flex-grow:1; flex-shrink:1; flex-basis:0px;
+    align-items:center; justify-content:center;
+}
+#credit-ledger-view .lc-calendar-weekday {
+    display:flex; color:#aeb8b0; font-size:10px; height:16px; text-align:center;
+}
+#credit-ledger-view .lc-calendar-week .lc-calendar-day {
+    display:flex; flex-direction:column; height:48px; padding:2px; overflow:hidden;
+    border:1px solid #29342e; border-radius:6px; color:#9fa99f; background:#1a2322; cursor:default;
+}
+#credit-ledger-view .lc-calendar-week button.lc-calendar-active {
+    color:#e8eee5; background:#202e27; border-color:#425a4b; cursor:pointer;
+}
+#credit-ledger-view .lc-calendar-week button.lc-calendar-active:hover,
+#credit-ledger-view .lc-calendar-week button.lc-calendar-active:focus,
+#credit-ledger-view .lc-calendar-week button.lc-calendar-selected {
+    border-color:#dec887; background:#303b2c;
+}
+#credit-ledger-view .lc-calendar-week .lc-calendar-outside { border-color:transparent; background:transparent; }
+#credit-ledger-view .lc-calendar-date { font-size:12px; line-height:16px; font-weight:bold; }
+#credit-ledger-view .lc-calendar-today .lc-calendar-date { color:#e6d095; }
+#credit-ledger-view .lc-calendar-net {
+    display:block; width:100%; overflow:hidden; color:#b8c4bc;
+    font-size:11px; line-height:14px; font-weight:bold; font-variant-numeric:tabular-nums;
+    text-align:center; text-overflow:ellipsis; white-space:nowrap;
+}
+#credit-ledger-view .lc-calendar-net.lc-positive { color:#a6e47c; }
+#credit-ledger-view .lc-calendar-net.lc-negative { color:#f18d87; }
+#credit-ledger-view .lc-calendar-net.lc-calendar-net-long { font-size:9px; letter-spacing:-0.15px; }
+#credit-ledger-view .lc-calendar-net.lc-calendar-net-short { display:none; }
+#credit-ledger-view .lc-calendar-empty-month { margin:8px 0 0; }
 @media (max-width:600px) {
  #credit-ledger-view .lc-archive-panel { padding:0 24px 24px; }
  #credit-ledger-view .lc-archive-toggle { padding:8px 24px;  height:56px;}
  #credit-ledger-view .lc-archive-battles .lc-tank-art, #credit-ledger-view .lc-archive-battles .lc-tank-art img { width:60px; height:42px; }
  #credit-ledger-view .lc-archive-battles .lc-history-time { padding-left:8px; }
  #credit-ledger-view .lc-archive-battles .lc-history-net { width:28%; font-size:12px; }
+ #credit-ledger-view .lc-archive-calendar { padding:8px; }
+ #credit-ledger-view .lc-calendar-weekday, #credit-ledger-view .lc-calendar-week .lc-calendar-day { margin:1px; }
+ #credit-ledger-view .lc-calendar-net { font-size:10px; }
+}
+@media (max-width:479px) {
+ #credit-ledger-view .lc-calendar-week .lc-calendar-day { height:42px; padding:1px; }
+ #credit-ledger-view .lc-calendar-net { font-size:9px; }
+ #credit-ledger-view .lc-calendar-net.lc-calendar-net-long { font-size:8px; }
+ #credit-ledger-view .lc-calendar-has-short .lc-calendar-net-full { display:none; }
+ #credit-ledger-view .lc-calendar-has-short .lc-calendar-net-short { display:block; }
 }
 
 #credit-ledger-view .lc-hidden { display:none; }
@@ -340,14 +461,10 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
  #credit-ledger-view .lc-archive-toggle { padding:8px 16px; }
 }
 @media (max-width:479px) {
- #credit-ledger-view .lc-language-controls { margin-right:8px; }
- #credit-ledger-view .lc-language-buttons { width:136px; }
- #credit-ledger-view .lc-widget-percent { width:104px; }
  #credit-ledger-view .lc-widget-progress { font-size:16px; }
  #credit-ledger-view .lc-widget-progress-long { font-size:12px; }
 }
 @media (max-width:360px) {
- #credit-ledger-view .lc-header { height:192px; }
  #credit-ledger-view .lc-header-actions { flex-wrap:wrap; justify-content:flex-start; }
  #credit-ledger-view .lc-language-controls { width:100%; margin:0 0 8px; }
 }
@@ -369,3 +486,44 @@ html, body { width:624px; height:208px; margin:0; overflow:hidden; background:tr
 #credit-ledger-view .lc-circle-complete .lc-progress-circle-label { color:#8dd36a; }
 #credit-ledger-view .lc-circle-inactive .lc-progress-circle-label { color:#aab4ad; }
 #credit-ledger-view .lc-circle-negative .lc-progress-circle-label { color:#f07171; }
+
+/* The result chip uses the reserved space above the arc, inside the native texture. */
+#credit-ledger-view .lc-minimized-battle-flow {
+    position:absolute; z-index:4; left:8px; top:1px; width:112px; height:20px;
+    color:#c7eeac; background:rgba(24,57,36,0.98); border:1px solid rgba(149,207,113,0.68);
+    border-radius:10px; font-size:12px; line-height:18px; text-align:center;
+    white-space:nowrap; overflow:hidden; pointer-events:none;
+}
+#credit-ledger-view .lc-battle-flow-chip-long { font-size:10px; }
+#credit-ledger-view.lc-battle-flow-income .lc-minimized-battle-flow { animation:lc-battle-income-chip 720ms ease-out both; }
+#credit-ledger-view.lc-battle-flow-expense .lc-minimized-battle-flow { animation:lc-battle-expense-chip 640ms ease-out both; }
+#credit-ledger-view.lc-battle-flow-negative .lc-minimized-battle-flow {
+    color:#ffd1c7; background:rgba(78,36,34,0.98); border-color:rgba(240,113,113,0.7);
+}
+#credit-ledger-view .lc-details-battle-flow {
+    height:15px; color:#d3dbce; font-size:12px; font-weight:bold; line-height:15px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#credit-ledger-view .lc-details-battle-flow,
+#credit-ledger-view .lc-minimized-battle-flow,
+#credit-ledger-view .lc-widget-status { font-variant-numeric:tabular-nums; }
+#credit-ledger-view.lc-battle-flow-positive #lc-widget-status,
+#credit-ledger-view.lc-battle-flow-positive #lc-details-battle-flow { color:#a8e284; }
+#credit-ledger-view.lc-battle-flow-negative #lc-widget-status,
+#credit-ledger-view.lc-battle-flow-negative #lc-details-battle-flow { color:#f79d92; }
+#credit-ledger-view.lc-battle-flow-moving.lc-battle-flow-expense #lc-widget-fill,
+#credit-ledger-view.lc-battle-flow-moving.lc-battle-flow-expense #lc-fill { background-color:#ee9c8b; background-image:linear-gradient(90deg,#b55c50,#ee9c8b); }
+#credit-ledger-view.lc-battle-flow-moving.lc-battle-flow-expense .lc-progress-ring-value { stroke:#e3897c; }
+#credit-ledger-view.lc-battle-flow-moving.lc-battle-flow-expense .lc-progress-circle-label { color:#ffc1b5; }
+@keyframes lc-battle-income-chip {
+    0% { opacity:0; transform:translateY(-5px); }
+    100% { opacity:1; transform:translateY(0); }
+}
+@keyframes lc-battle-expense-chip {
+    0% { opacity:0; transform:translateY(2px); }
+    100% { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+    #credit-ledger-view.lc-battle-flow-income .lc-minimized-battle-flow,
+    #credit-ledger-view.lc-battle-flow-expense .lc-minimized-battle-flow { animation:none; }
+}

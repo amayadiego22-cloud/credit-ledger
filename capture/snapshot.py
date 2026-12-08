@@ -9,7 +9,7 @@ from __future__ import division
 import datetime
 import math
 import base64
-from .compatibility import SUPPORTED_CLIENTS
+from .compatibility import CLIENT_VERSION, SUPPORTED_CLIENTS
 
 try:
     string_types = (basestring,)
@@ -23,7 +23,6 @@ except NameError:
     binary_types = (bytes, bytearray, memoryview)
 
 SCHEMA_VERSION = 1
-CLIENT_VERSION = "2.4.1.1"
 _FINANCIAL_PARTS = ("credit", "gold", "crystal", "cost", "expense", "piggy",
                     "freexp", "freeexperience", "multiplier", "factor")
 _CONTEXT_FIELDS = ("typeCompDescr", "isPremium", "premiumAccountType",

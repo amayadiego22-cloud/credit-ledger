@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Battle provenance from native common data, independent of money and tanks.
 
-The bonus-type constants are verified against this installed 2.4.1.0 client.
+The built-in bonus-type constants are checked against the supported clients.
 GUI type is a separate enum and must never be used as a bonus-type fallback.
 """
 try:
@@ -30,6 +30,7 @@ _MODE_LABELS = {
     24: u"Gran batalla",
     27: u"Línea del frente",
     29: u"Cazador de acero",
+    30: u"Cazador de acero · Pelotón",
     37: u"Misión de reconocimiento",
     38: u"Topografía",
     43: u"Asedio",
@@ -38,6 +39,7 @@ _MODE_LABELS = {
     101: u"Torre oscura · Normal",
     102: u"Torre oscura · Difícil",
     103: u"Torre oscura · Pesadilla",
+    111: u"Señal negra",
 }
 
 
@@ -51,10 +53,11 @@ _MODE_ICONS = dict((code, _BASE_ART + '64x64/' + name + '.png') for code, name i
     (18, 'fallout_classic'), (19, 'fallout_multiteam'),
     (20, 'strongholdsBattlesList'), (21, 'strongholdsBattlesList'),
     (22, 'ranked'), (24, 'ctf30x30'), (27, 'epicQueue'),
-    (29, 'battle_royale'), (37, 'mapbox'), (38, 'mapsTraining'),
+    (29, 'battle_royale'), (30, 'battle_royale'), (37, 'mapbox'), (38, 'mapsTraining'),
     (43, 'comp7'), (44, 'winback')))
 _MODE_ICONS[13] = _BASE_ART + '136x136/clan.png'
 _MODE_ICONS[49] = 'coui://comp7_light/gui/maps/icons/battleTypes/64x64/comp7_light.png'
+_MODE_ICONS[111] = 'coui://fort_rush/gui/maps/icons/battleTypes/64x64/fort_rush_battle.extend.png'
 for _code in (101, 102, 103):
     _MODE_ICONS[_code] = 'coui://halloween/gui/maps/icons/battleTypes/64x64/halloween.extend.png'
 

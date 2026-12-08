@@ -1,43 +1,40 @@
-<p align="center">
-  <img src="docs/cover-0.22.11-302x170.png" alt="Credit Ledger — Credit goals and battle accounting" width="302" height="170">
-</p>
+# Credit Ledger — 0.22.28
 
-# Credit Ledger — 0.22.14
+[Español](README.md) · [Downloads](https://github.com/amayadiego22-cloud/credit-ledger/releases) · [WGMods](https://wgmods.net/8056/) · [Build guide](docs/BUILD.md)
 
-[Español](README.md) · [Download with installer](https://github.com/amayadiego22-cloud/credit-ledger/releases/tag/v0.22.14) · [WGMods](https://wgmods.net/8056/)
+Version **0.22.28** shows the battle tally in the circle, the expanded widget and the details header, even when browsing history. The tally and its meter update at separate rates to reduce interface work.
 
-## Interface preview
+Version **0.22.27** animates the battle result when the balance also includes other credits. Income and expense amounts count up on the garage widget.
 
-![Credit Ledger garage widget and circular goal progress](docs/01-widget-circle-0.22.11.png)
+Version **0.22.26** waits until the garage has been visible for three seconds before animating credits. The count resumes when you return to the garage.
 
-Choose the expanded panel or the compact progress circle. The Move handle appears when you hover over it.
+Version **0.22.25** records credits from the Reserve Stock, Advent Calendar, Gift Terminal and Holiday Boxes. The goal follows the actual balance, and the calendar includes identified payouts in daily totals.
 
-<details>
-<summary><strong>View screenshots: details, filters and daily history</strong></summary>
+Version **0.22.24** holds your previous goal progress while WoT shows battle results, rewards, or other windows that cover the widget. The count starts once the garage has been clear for one second. If another window opens during the count, it pauses and resumes once the widget is visible again.
 
-### Details in English
+The goal celebration pulses a small accent on the ring or green check mark every two seconds until you dismiss it.
 
-![Credit goals and account details in English](docs/03-details-en-0.22.11.png)
+In **Daily history**, the calendar shows net battle credits by server day. Select a date with recorded battles to see the breakdown by mode or vehicle, including the current day.
 
-### Details in Spanish
+Version **0.22.23** refreshes the headers and credit progress layout in the expanded widget and details panel. The bar and ring update on animation frames, with a brief pause between earnings and expenses.
 
-![Credit goals and account details in Spanish](docs/02-details-es-0.22.11.png)
+Version **0.22.22** animates battle earnings and expenses when you return to the garage. The green goal celebration pulses every two seconds until you click the widget. Drag any corner to resize the expanded widget or the details panel independently.
 
-### Battle breakdown and filters
+Version **0.22.21** fixes the “compression not supported” startup error on **World of Tanks 2.4.2.1**. The .wotmod uses uncompressed ZIP entries, and the installer recognizes Steam libraries and the regional game folder.
 
-![Game mode and vehicle filters, tank images, income and expenses](docs/04-battle-filters-0.22.11.png)
+Version **0.22.20** added **World of Tanks 2.4.2.1** support in the source. A local build used an unsupported compression method; use version 0.22.21 or newer.
 
-### Daily battle history
+Version **0.22.19** adds compatibility with **World of Tanks 2.4.2.0**. Existing records keep their original client version. Live verification on 2.4.2.0 is pending.
 
-![Daily battle history with recorded battles and filters](docs/05-daily-history-0.22.11.png)
+Version **0.22.18** identifies **Black Signal** with its Spanish/English name and native event icon in filters, battle details and daily history. It uses native battle bonus111, keeping it separate from Dark Tower despite an overlapping number in the client's separate GUI enum. It also identifies **Steel Hunter · Platoon** (native bonus30).
 
-</details>
+Already recorded battles gain the correct display labels without rewriting their financial values. Black Signal's zero ammunition expense comes from the native financial report; no per-shot price is subtracted. Complete native per-vehicle breakdowns and vehicle filters remain available without duplicating battle totals. This update retains the garage interface only, with no in-battle widget.
 
-*These are the same 0.22.11 interface previews published on WGMods. Amounts shown are demonstration data.*
+Version **0.22.17** removes the in-battle widget and live expense observers. It retains the garage widget, matchmaking visibility, goals, history and final Frontline per-vehicle breakdown. Earnings, repairs, consumables and reserve bonuses remain available after battle using the native financial result.
 
-Installer **0.22.14.3** adds staged progress and a **Finish** button that closes the program after successful completion. It retires older and disabled Credit Ledger packages in the current and older client folders, keeps unrelated files and future client folders, and restores backed-up packages if an operation fails. Validation passed **450 Python tests, 44 installer engine tests and 13 form-flow checks**. These checks do not claim new connected testing in every mode or region.
+Version **0.22.15** adds final per-vehicle earnings for Frontline: gross earnings, repairs, ammunition, consumables, reserve bonuses and profit or loss. Native vehicle amounts must reconcile with the battle total. Vehicle filters and daily history use each vehicle's share without duplicating the battle. Older results without this breakdown remain explicitly unavailable.
 
-Version **0.22.14** extends matchmaking visibility to native event queues (Halloween and Last Stand), Topography and Steel Hunter tournaments, alongside the common queue used by Random Battles and Onslaught and the Strongholds queue. It recognizes native queue classes and subclasses without initializing inactive event modes. Canceling a search preserves the widget position, state and goal. The widget hides when entering battle and on other garage pages. Visual confirmation in each available game mode is still pending.
+Version **0.22.14** extended matchmaking visibility to native event queues (Halloween and Last Stand), Topography and Steel Hunter tournaments, alongside the common queue used by Random Battles and Onslaught and the Strongholds queue. It recognizes native queue classes and subclasses without initializing inactive event modes. Canceling a search preserves the widget position, state and goal. The garage widget hides when entering battle and on other garage pages.
 
 Version **0.22.13** starts an editable **100,000 additional-credit goal** from the synced account balance for new accounts and each new history/server-day period. Existing positive goals and progress are preserved. Empty zero goals left by earlier resets are initialized; explicitly entering 0 still disables the goal for the current period. The widget remains visible while matchmaking. This fix still needs visual confirmation in the game.
 
@@ -49,13 +46,11 @@ Version 0.22.11 applies the approved goal circle: a thicker green ring, percenta
 
 Release 0.22.8 gives the mod and installer a shared 8pt layout: 8/16/24/32px spacing, aligned cards, clearer controls and a less crowded widget. Goals, history and financial calculations are preserved. Validation passed 432 Python tests, 117 rendered UI checks and 32 installer tests. The player subsequently confirmed the 0.22.11 circle in the game; the live confirmations below refer to earlier releases.
 
-For **Wargaming World of Tanks PC: Americas (NA), Europe (EU) and Asia (ASIA), clients 2.4.1.0 and 2.4.1.1**.
+For **Wargaming World of Tanks PC in Americas (NA), Europe (EU) and Asia (ASIA)**. The installer supports clients **2.4.2.1, 2.4.2.0, 2.4.1.1 and 2.4.1.0**, including Steam installations.
 
-This release limits the widget and details to the actual garage view. They hide when you open the tech tree, Service Record or another page and return automatically when you return to the garage. Clients **2.4.1.0 and 2.4.1.1** remain supported on NA, EU and ASIA. 432 tests passed; seven native navigation contracts are identical across the three installed 2.4.1.1 clients. Earlier live accounting tests used NA, EU and Asia on 2.4.1.0; the player has confirmed this fix on 2.4.1.1 using the tech tree, Service Record and return to the garage. This is not a claim of new connected tests on all three regions. Lesta/Mir Tankov and Blitz are not supported.
+The widget and details hide when you open the tech tree, Service Record or another garage page, then return when you go back to the garage. Earlier live accounting checks used 2.4.1.0 in NA, EU and ASIA. The garage visibility check used 2.4.1.1.
 
 The minimized state and saved positions are retained. Accounting continues while other pages are open; navigating never resets your goal or history.
-
-The ZIP includes compatible packages for both supported client versions. The installer selects only the active version's folder and removes Credit Ledger from older client folders, deleting those folders only when empty. Accounting, optional goals, filters and saved local data retain the same behavior.
 
 Credit Ledger tracks your battle income, expenses and profit or loss after costs. A movable garage widget shows your credit goal; **View details** opens the full breakdown. The mod reads native battle results and your synchronized account balance. It does not change your actual credits.
 
@@ -84,7 +79,11 @@ Your goal is the number of **additional credits** you want to earn. For example,
 
 The widget stays available in the garage. Its corner circle minimizes it to a live progress ring; click anywhere on the disk to restore it, or use the hover-only Move handle to reposition it. Drag the expanded widget by its header. It is hidden during battles. Clicks outside the panel remain available to the garage.
 
-When you reach a new goal, a green **“Goal reached! Well done!”** message and a few small sparks appear for 2.8 seconds inside the widget, then disappear automatically. It waits for the garage, vehicle and widget to finish loading and remain visible for 1.5 seconds before starting. An achievement is acknowledged only after the full presentation; if loading or hiding the window interrupts it, it remains pending. In the details view, the message appears in the goal area. The effect does not resize the window or block its controls. If the widget is minimized, the pending celebration waits until you show a view. Already acknowledged achievements do not replay on refresh, language changes or a later session. A new goal can celebrate again, as can a higher target when you reach it. Goals that were already complete when this feature was first installed are recognized silently. Reduced-motion environments receive the static message.
+The widget uses the game's final battle report to show earnings in green, expenses in red and then the net result. In the compact view, the amount appears above the ring so the percentage stays legible. Progress follows the count when the battle amounts reconcile with the account balance. If other transactions occurred, the widget shows the real goal progress alongside the battle result.
+
+When you reach a new goal, the green **“Goal reached! Well done!”** celebration appears in the circle, expanded widget or details panel. It waits for the garage to finish loading, then pulses every two seconds until you click the view. With reduced motion, the message stays visible without animation.
+
+Drag any corner of the expanded widget or details panel to resize it. Hover over the reset icon to reveal **“Reset size”**.
 
 The battle breakdown can be filtered by **game mode and vehicle**. Each battle shows the tank's native image, name and tier, its mode, gross income, expenses and final profit or loss. Positive values are green, negative values red and zero neutral. Tank comparison rankings are not included.
 
@@ -106,17 +105,16 @@ Identified mission rewards and other credits are tracked using native receipts. 
 
 ## Installation and updates
 
-Close the game, extract the ZIP to a separate folder and open `CreditLedger-Setup-0.22.14.exe`. The installer detects the active client version, installs one copy and removes Credit Ledger from older client folders. It deletes those folders only when empty, keeping other files and your data.
+Close the game, extract the ZIP to a separate folder and open `CreditLedger-Setup-0.22.28.exe`. The installer detects the active client version, installs one copy and removes Credit Ledger from older client folders. It deletes those folders only when empty, keeping other files and your data.
 
-For manual installation, copy only the package matching your active game version to its corresponding path:
+For manual installation on **WoT 2.4.2.1**, copy the package from the ZIP to this path.
 
 ```text
-<GAME_FOLDER>\mods\2.4.1.1\local.credit_ledger.wotmod
-<GAME_FOLDER>\mods\2.4.1.0\local.credit_ledger.wotmod
+<GAME_FOLDER>\mods\2.4.2.1\local.credit_ledger.wotmod
 ```
 
-The same download targets NA, EU and ASIA with clients 2.4.1.0 and 2.4.1.1. Both compatible packages are included; the installer uses only the active version. Automatic cleanup of older client folders is performed by the `.exe`. Account data stays under `mods\configs\credit_ledger`; captures are separated under `captures\<REALM>\<account>`. The server-day reset uses the connected client's native daily boundary. Keep one copy in the active client-version folder. Account data and other mods are preserved.
+If your client still uses **2.4.1.0**, **2.4.1.1** or **2.4.2.0**, use the included installer. Keep one copy of the mod in the active client folder. Account data is stored under `mods\configs\credit_ledger` and captures under `captures\<REALM>\<account>`. Daily resets follow the connected server's game day.
 
 Download updates from the official portal listing. The public player ZIP contains no account data, external updater, service or scheduled task. To uninstall, remove only the `.wotmod` while the game is closed; local data is retained. Local development uses a separate windowless update helper, which is not part of the public package.
 
-The mod source is original. Python code is compiled with the installed client's Python 2.7 DLL; that DLL and standalone game artwork are not redistributed. Automated regional checks cover NA, EU and ASIA. Earlier connected live-client testing on NA used the previous client version; no live 2.4.1.1 validation is claimed here. The interface remains Spanish/English, selectable instantly without a restart.
+The mod source is original. The build compiles the Python code with the installed client's Python 2.7 DLL. The interface switches between Spanish and English without a restart.

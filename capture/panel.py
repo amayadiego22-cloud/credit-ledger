@@ -4,6 +4,8 @@ import json
 import math
 import traceback
 
+from .storage import atomic_json
+
 
 class LedgerPanel(object):
     def __init__(self, owner):
@@ -19,6 +21,8 @@ class LedgerPanel(object):
         self._placement_anchor = None
         self._geometry = None
         self._geometry_mode = None
+        self._resizing = False
+        self._resize_position = None
         self._placement_id = None
         self._position_save_id = None
 
@@ -96,7 +100,7 @@ class LedgerPanel(object):
 
         class LedgerModel(ViewModel):
             def __init__(self):
-                super(LedgerModel, self).__init__(properties=1, commands=12)
+                super(LedgerModel, self).__init__(properties=1, commands=13)
 
             def _initialize(self):
                 super(LedgerModel, self)._initialize()
@@ -113,6 +117,7 @@ class LedgerPanel(object):
                 self.onSelectHistoryDay = self._addCommand("onSelectHistoryDay")
                 self.onSetLanguage = self._addCommand("onSetLanguage")
                 self.onAcknowledgeGoalCompletion = self._addCommand("onAcknowledgeGoalCompletion")
+                self.onAcknowledgeBattleMovement = self._addCommand("onAcknowledgeBattleMovement")
 
             def setPayload(self, value):
                 self._setString(0, value)
@@ -135,7 +140,8 @@ class LedgerPanel(object):
                         (model.onSetVehicleFilter, self._set_vehicle_filter),
                         (model.onSelectHistoryDay, self._select_history_day),
                         (model.onSetLanguage, self._set_language),
-                        (model.onAcknowledgeGoalCompletion, self._acknowledge_goal_completion))
+                        (model.onAcknowledgeGoalCompletion, self._acknowledge_goal_completion),
+                        (model.onAcknowledgeBattleMovement, self._acknowledge_battle_movement))
 
             def _onLoading(self, *args, **kwargs):
                 super(LedgerView, self)._onLoading(*args, **kwargs)
@@ -164,6 +170,10 @@ class LedgerPanel(object):
             def _acknowledge_goal_completion(self, args=None):
                 if controller.model is self.getViewModel():
                     controller.owner.acknowledge_goal_completion(args)
+
+            def _acknowledge_battle_movement(self, args=None):
+                if controller.model is self.getViewModel():
+                    controller.owner.acknowledge_battle_movement(args)
 
             def _close(self, args=None):
                 controller._set_view_mode({"mode": "minimized"})
@@ -250,6 +260,8 @@ class LedgerPanel(object):
                 self._cancel("_placement_id")
                 self._geometry = None
                 self._geometry_mode = None
+                self._resizing = False
+                self._resize_position = None
                 self._placed = False
                 self._placed_mode = None
                 self._placement_anchor = anchor if self._valid_position(anchor) else None
@@ -272,11 +284,54 @@ class LedgerPanel(object):
             return
         self._geometry = [int(v) for v in values]
         self._geometry_mode = mode
-        print("[CreditLedger] panel requested client=%sx%s content=%sx%s; mode=%s phase=%s native=%sx%s" %
-              tuple(self._geometry + [mode, args.get("phase", "requested"),
-                    args.get("nativeWidth", 0), args.get("nativeHeight", 0)]))
+        was_resizing = self._resizing
+        self._resizing = mode in ("widget", "details") and args.get("resizing") is True
+        if self._resizing and self._placed and self._placed_mode == mode:
+            return
+        preference = args.get("sizePreference")
+        saved_size = False
+        if mode in ("widget", "details") and preference in ("save", "reset"):
+            position = (args.get("positionX"), args.get("positionY"))
+            if self._valid_position(position):
+                self._resize_position = position
+            saved_size = self._save_size(preference)
+        if not self._resizing:
+            print("[CreditLedger] panel requested client=%sx%s content=%sx%s; mode=%s phase=%s native=%sx%s" %
+                  tuple(self._geometry + [mode, args.get("phase", "requested"),
+                        args.get("nativeWidth", 0), args.get("nativeHeight", 0)]))
         self._cancel("_placement_id")
         self._placement_id = self.owner.world.callback(0.0, self._place)
+        if was_resizing and not self._resizing or saved_size:
+            self.refresh(force=True)
+
+    def _panel_sizes(self):
+        sizes = self.owner.config.get("panel_sizes")
+        if not isinstance(sizes, dict):
+            return {}
+        return {mode: size for mode, size in sizes.items()
+                if mode in ("widget", "details") and isinstance(size, dict) and all(
+                    isinstance(size.get(key), int) and not isinstance(size[key], bool)
+                    and 1 <= size[key] <= 8192 for key in ("width", "height"))}
+
+    def _save_size(self, preference):
+        sizes = self._panel_sizes()
+        client_width, client_height, width, height = self._geometry
+        if preference == "reset":
+            sizes.pop(self._mode, None)
+        elif width <= min(8192, client_width) and height <= min(8192, client_height):
+            sizes[self._mode] = {"width": width, "height": height}
+        if sizes == self.owner.config.get("panel_sizes", {}):
+            return False
+        updated = dict(self.owner.config)
+        updated["panel_sizes"] = sizes
+        try:
+            atomic_json(self.owner.config_path, updated)
+            self.owner.config = updated
+            return True
+        except Exception:
+            print("[CreditLedger] panel size could not be saved")
+            traceback.print_exc()
+            return False
 
     def _place(self):
         self._placement_id = None
@@ -285,7 +340,14 @@ class LedgerPanel(object):
             return
         client_width, client_height, width, height = self._geometry
         max_x, max_y = max(0, client_width - width), max(0, client_height - height)
-        position = self.window.position if self._placed and self._placed_mode == self._mode else None
+        placed = self._placed and self._placed_mode == self._mode
+        if self._resizing and placed:
+            # Keep pointer coordinates relative to the same origin until mouse-up.
+            return
+        position = self._resize_position
+        self._resize_position = None
+        if not self._valid_position(position):
+            position = self.window.position if placed else None
         if not self._valid_position(position):
             position = self._positions.get(self._mode)
         if not self._valid_position(position):
@@ -313,7 +375,9 @@ class LedgerPanel(object):
 
     def _size_changed(self, *args):
         # window.size is the actual C++ clipping surface, not the CSS request.
-        self.refresh(force=True)
+        # Intermediate textures only affect the drag preview.
+        if not self._resizing:
+            self.refresh(force=True)
 
     def _window_state(self):
         result = {"ready": False, "width": 0, "height": 0}
@@ -331,7 +395,7 @@ class LedgerPanel(object):
     def completion_surface_ready(self):
         """Use the actual native clipping surface and its visibility state."""
         if (self.window is None or self.window.proxy is None or not self.window.isReady or
-                self._mode not in ("widget", "details") or self._geometry is None or
+                self._mode not in ("widget", "details", "minimized") or self._resizing or self._geometry is None or
                 self._geometry_mode != self._mode or not self._placed or
                 self._placed_mode != self._mode):
             return False
@@ -353,6 +417,7 @@ class LedgerPanel(object):
                 if self._valid_position((x, y)):
                     self._positions[self._mode] = (x, y)
                     self.owner.save_panel_position(x, y, view_mode=self._mode)
+                    self.refresh()
             except Exception:
                 print("[CreditLedger] window position could not be saved")
                 traceback.print_exc()
@@ -367,6 +432,10 @@ class LedgerPanel(object):
             data["revision"] = self.revision
             data["view_mode"] = self._mode
             data["window"] = self._window_state()
+            data["panel_sizes"] = self._panel_sizes()
+            position = self.window.position if self.window is not None and self._placed else None
+            if self._valid_position(position):
+                data["panel_position_pixels"] = {"x": int(position[0]), "y": int(position[1])}
             payload = json.dumps(data, ensure_ascii=False,
                                  sort_keys=True, separators=(",", ":"))
             if payload != self.last_payload:
@@ -408,6 +477,8 @@ class LedgerPanel(object):
         self._placement_anchor = None
         self._geometry = None
         self._geometry_mode = None
+        self._resizing = False
+        self._resize_position = None
 
     def close(self):
         self.close_window()

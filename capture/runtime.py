@@ -12,24 +12,29 @@ import traceback
 
 from .native import derive_credits
 from .normalizer import normalize_snapshot, result_time
-from .snapshot import CLIENT_VERSION, make_snapshot
+from .snapshot import make_snapshot
 from .vehicles import resolve_vehicles, merge_vehicles
 from .battle_modes import battle_mode_from_common
 from .storage import CaptureStore, atomic_json, read_json, json_exists
 from .presentation import (build_payload, parse_goal_command, parse_reset_goal_command,
                            ensure_balance_goal, balance_goal, history_ledger)
-from .wallet import WalletBook, reward_receipt, REWARD_KINDS, safe_text
+from .wallet import WalletBook, reward_receipt, REWARD_KINDS, HOLIDAY_REWARD_TITLES, exact_amount, safe_text
 from .history import (get_history_state, record_visible, parse_history_settings,
-                      reset_history_config, ensure_mandatory_server_history, server_reset_due)
+                      reset_history_config, reconcile_opening_credits,
+                      ensure_mandatory_server_history, server_reset_due)
 from .server_clock import native_server_clock
 from .archive import server_day_bounds
 from .localization import language, translate
 from .completion import (sync_goal_completion, goal_completion_payload,
                          acknowledge_goal_completion)
-from .compatibility import resolve_realm, client_version
+from .battle_movement import BattleMovements
+from .post_battle_ui import post_battle_ui_state
+from .compatibility import SUPPORTED_CLIENTS, resolve_realm, client_version
 
-VERSION = "0.22.14"
+VERSION = "0.22.28"
 PREFIX = "[CreditLedger]"
+_RESULTS_LOCK_GRACE = 10
+_OPENING_REWARD_KINDS = frozenset(("piggyBankSmashed",)).union(HOLIDAY_REWARD_TITLES)
 
 _MATCHMAKING_TYPES = frozenset((
     ("gui.Scaleform.daapi.view.lobby.battle_queue.states", "CommonBattleQueueState"),
@@ -128,7 +133,7 @@ def _game_directory():
                 return os.path.abspath(candidate)
             except RuntimeError:
                 continue
-    raise RuntimeError("client version/root is not a supported 2.4.1.0 or 2.4.1.1 installation")
+    raise RuntimeError("no game installation found for supported clients: " + ", ".join(SUPPORTED_CLIENTS))
 
 
 class Collector(object):
@@ -151,6 +156,7 @@ class Collector(object):
         self._tick_id = None
         self._notice_ids = set()
         self._pending = {}
+        self._battle_movements = BattleMovements()
         self._restored_accounts = set()
         self._vehicle_items = {}
         self._vehicle_filter = None
@@ -176,9 +182,12 @@ class Collector(object):
         self._completion_display_generation = 0
         self._completion_display_context = None
         self._completion_display_ready = False
+        self._completion_display_covered = False
+        self._results_lock_seen_at = None
         self._completion_presence_callback = None
         self._completion_presence_key = None
         self._completion_presence_attempts = 0
+        self._completion_presence_request = None
         self._garage_recovery_allowed = False
         self._app_loader = None
         self._lobby_space_id = None
@@ -191,6 +200,7 @@ class Collector(object):
         self._quest_names = {}
         self._rewards_registered = False
         self._coupon_observer = None
+        self._holiday_box_observer = None
         self.started_at = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         self.last_capture = None
         self.last_error = None
@@ -252,6 +262,15 @@ class Collector(object):
             self._coupon_observer = CouponObserver(self)
         except Exception:
             print(PREFIX + " voucher observer unavailable; balance tracking remains active")
+            traceback.print_exc()
+        try:
+            from .coupons import HolidayBoxObserver
+            self._holiday_box_observer = HolidayBoxObserver(self)
+        except ImportError:
+            # Older clients and clients without Holiday Ops keep balance tracking.
+            pass
+        except Exception:
+            print(PREFIX + " Holiday Ops receipts unavailable; balance tracking remains active")
             traceback.print_exc()
         self._status("listening")
         print(PREFIX + " " + VERSION + " listening for own battle economy")
@@ -405,7 +424,7 @@ class Collector(object):
             except Exception:
                 pass
 
-    def _garage_view_visible(self):
+    def _garage_view_visible(self, allow_queue=True):
         """The lobby also contains research, profile, store and other pages.
 
         Use the native HANGAR flag for garages and native battle queue classes
@@ -429,7 +448,7 @@ class Collector(object):
                 return False
             if isHangarState(state):
                 return True
-            return _is_matchmaking_state(state)
+            return allow_queue and _is_matchmaking_state(state)
         except Exception:
             return False
 
@@ -506,7 +525,10 @@ class Collector(object):
             if account_id:
                 self._battle_account_id = str(account_id)
             if arena_id and account_id:
-                self._pending[(str(account_id), int(arena_id))] = time.time()
+                now = time.time()
+                self._pending[(str(account_id), int(arena_id))] = now
+                goal = balance_goal(self.config, self.realm, str(account_id), None)
+                self._battle_movements.watch(self.realm + ":" + str(account_id), arena_id, goal, now)
         except Exception:
             self._error("pending_identity_unavailable")
 
@@ -546,6 +568,19 @@ class Collector(object):
                 if ledger_action != "unchanged":
                     next_ledger.save(self.ledger_path)
                     self.ledger = next_ledger
+                if ledger_action == "inserted":
+                    now = time.time()
+                    start = exact_amount(snapshot.get("common", {}).get("arenaCreateTime"))
+                    # The native avatar can appear before its roster or arena ID
+                    # is populated. A fresh own result remains enough to show a
+                    # tally, with a goal projection only from a pre-battle sample.
+                    if (source == "event" and start is not None and 0 < start <= now and
+                            time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(start)) >= self.started_at):
+                        account = record["account_id"]
+                        goal = balance_goal(self.config, self.realm, account, None)
+                        self._battle_movements.watch(self.realm + ":" + account, record["battle_id"],
+                                                    goal, now, sample_before=start)
+                    self._battle_movements.finalize(record, now)
             self._pending.pop((snapshot["account_id"], int(snapshot["battle_id"])), None)
             if action != "unchanged" or ledger_action != "unchanged":
                 self.captures_this_run += 1
@@ -580,7 +615,8 @@ class Collector(object):
         state["excluded_battles"] = frozenset(state["excluded_battles"])
         archive_filter = self._active_archive_selection(account_id, state)
         archive_bounds = (server_day_bounds(self.config, self.realm, account_id, now,
-                          server_clock, archive_filter.get("day_key")) if archive_filter else None)
+                          server_clock, archive_filter.get("day_key"), include_current=True)
+                          if archive_filter else None)
         pending = 0
         if account_id:
             candidates = self.store.recovery_candidates(self.realm, account_id)
@@ -599,18 +635,26 @@ class Collector(object):
                     # Keep malformed evidence on disk without breaking the view.
                     continue
             pending = len(pending_ids)
-        payload = build_payload(self.ledger, self.realm, account_id, self.config,
-                             self._read_balance() if account_id else None,
+        balance = self._read_balance() if account_id else None
+        payload = build_payload(self.ledger, self.realm, account_id, self.config, balance,
                              pending_count=pending, error=self.panel_error, wallet=self.wallet, now_utc=now,
                              vehicle_filter=self._active_vehicle_filter(account_id, state),
                              archive_filter=archive_filter,
                              server_clock=server_clock)
         payload["goal_completion"] = (goal_completion_payload(
-            self.config, self.realm, account_id,
-            self._read_balance() if account_id else None)
+            self.config, self.realm, account_id, balance)
             if self._alive and not self.replay.isPlaying() else None)
-        payload["completion_display"] = self._completion_display(account_id)
-        self._schedule_completion_presence(payload["goal_completion"], payload["completion_display"])
+        display = self._completion_display(account_id)
+        payload["completion_display"] = display
+        waiting = movement = None
+        if account_id and self._alive and not self.replay.isPlaying():
+            waiting, movement = self._battle_movements.presentation(
+                payload["account_context"], payload["goal"], balance,
+                display["ready"], time.time(), covered=display["covered"])
+        payload["battle_movement_pending"] = waiting
+        payload["battle_movement"] = movement
+        self._schedule_completion_presence(payload["goal_completion"] or movement or waiting,
+                                           display, bool(movement or waiting), bool(waiting))
         if self._language_selection_model is getattr(self.panel, "model", None):
             selection = copy.deepcopy(self._language_selection)
             if selection is not None:
@@ -625,7 +669,10 @@ class Collector(object):
         """An old visible-view acknowledgement must not survive a transition."""
         self._completion_display_generation += 1
         self._completion_display_ready = False
+        self._completion_display_covered = False
+        self._results_lock_seen_at = None
         self._completion_presence_key = None
+        self._completion_presence_request = None
         callback = self._completion_presence_callback
         self._completion_presence_callback = None
         if callback is not None:
@@ -657,29 +704,40 @@ class Collector(object):
         account_id = account_id or self._account_id()
         context = self.realm + ":" + account_id if account_id else None
         panel_ready = getattr(self.panel, "completion_surface_ready", None)
-        ready = bool(self._alive and not self.replay.isPlaying() and account_id and
-                     self._garage_visible and self._server_clock_account_id == account_id and
-                     self._native_lobby_state() is True and self._garage_view_visible() and
-                     self._read_completion_stage() and
+        in_lobby = (self._alive and not self.replay.isPlaying() and account_id and
+                    self._native_lobby_state() is True)
+        at_garage = in_lobby and self._garage_view_visible(allow_queue=False)
+        covered, results_pending = post_battle_ui_state(self._garage_route_machine,
+            getattr(self.panel, "window", None)) if in_lobby else (False, False)
+        covered = covered or bool(in_lobby and not at_garage)
+        if results_pending:
+            now = time.time()
+            if self._results_lock_seen_at is None:
+                self._results_lock_seen_at = now
+            # Keep a missing native result notification from blocking forever.
+            covered = covered or now - self._results_lock_seen_at < _RESULTS_LOCK_GRACE
+        else:
+            self._results_lock_seen_at = None
+        ready = bool(at_garage and not covered and self._garage_visible and
+                     self._server_clock_account_id == account_id and self._read_completion_stage() and
                      callable(panel_ready) and panel_ready())
-        if (context != self._completion_display_context or ready != self._completion_display_ready):
+        if (context != self._completion_display_context or ready != self._completion_display_ready or
+                covered != self._completion_display_covered):
             self._completion_display_generation += 1
             self._completion_display_context = context
             self._completion_display_ready = ready
-        return {"ready": ready, "generation": self._completion_display_generation,
+            self._completion_display_covered = covered
+        return {"ready": ready, "covered": covered, "generation": self._completion_display_generation,
                 "account_context": context}
 
-    def _schedule_completion_presence(self, event, display):
-        """Briefly publish real loading transitions while a completion is pending.
-
-        Twenty seconds per presentation state, only for this native visible
-        panel; ordinary ten-second collection remains the fallback afterwards.
-        """
+    def _schedule_completion_presence(self, event, display, battle_pending=False, report_waiting=False):
+        """Publish readiness while a result or visible game overlay needs it."""
         if (not event or not self._alive or self.panel is None or
                 getattr(self.panel, "model", None) is None or
-                getattr(self.panel, "_mode", None) not in ("widget", "details") or
+                getattr(self.panel, "_mode", None) not in ("minimized", "widget", "details") or
                 self._native_lobby_state() is not True):
             self._completion_presence_key = None
+            self._completion_presence_request = None
             callback = self._completion_presence_callback
             self._completion_presence_callback = None
             if callback is not None:
@@ -689,17 +747,43 @@ class Collector(object):
                     pass
             return
         key = (event["id"], event["account_context"], display["generation"])
+        self._completion_presence_request = (event, battle_pending, report_waiting)
         if key != self._completion_presence_key:
             self._completion_presence_key = key
             self._completion_presence_attempts = 40
-        if self._completion_presence_callback is None and self._completion_presence_attempts > 0:
-            self._completion_presence_attempts -= 1
+        keep_polling = battle_pending or display["covered"]
+        if self._completion_presence_callback is None and (keep_polling or self._completion_presence_attempts > 0):
+            if not keep_polling:
+                self._completion_presence_attempts -= 1
             self._completion_presence_callback = self.world.callback(0.5, self._poll_completion_presence)
 
     def _poll_completion_presence(self):
         self._completion_presence_callback = None
-        if self._alive and self.panel is not None:
+        request = self._completion_presence_request
+        if not request or not self._alive or self.panel is None:
+            return
+        display = self._completion_display()
+        event, battle_pending, report_waiting = request
+        if (display["generation"] != self._completion_presence_key[2] or
+                report_waiting and not display["covered"]):
             self.panel.refresh()
+        else:
+            # A static celebration or covered result needs only the native
+            # visibility check. Rebuilding the finance payload would also
+            # rebuild the complete history calendar on every poll.
+            self._schedule_completion_presence(event, display, battle_pending, report_waiting)
+
+    def acknowledge_battle_movement(self, args):
+        """Retire only the displayed local battle for this account."""
+        if not self._alive or self.replay.isPlaying() or not isinstance(args, dict):
+            return
+        account_id = self._account_id()
+        if account_id:
+            context = self.realm + ":" + account_id
+            identity = args.get("id")
+            if args.get("account_context") == context and isinstance(identity, (str, type(u""))):
+                if self._battle_movements.acknowledge(context, identity) and self.panel is not None:
+                    self.panel.refresh()
 
     def acknowledge_goal_completion(self, args):
         """Consume only this event; never clear unrelated panel feedback."""
@@ -992,10 +1076,14 @@ class Collector(object):
                        server_clock=None, clear_goal=False):
         battle_ids = [row["battle_id"] for row in self.ledger.list_results(self.realm, account_id)]
         battle_ids.extend(row["battle_id"] for row in self.store.recovery_candidates(self.realm, account_id))
-        receipt_ids = [row["id"] for row in self.wallet.receipts(self.realm, account_id)]
+        receipts = self.wallet.receipts(self.realm, account_id)
         updated = reset_history_config(self.config, self.realm, account_id, balance, now,
-                                       battle_ids, receipt_ids, automatic=automatic,
-                                       server_clock=server_clock, clear_goal=clear_goal)
+                                       battle_ids, [row["id"] for row in receipts], automatic=automatic,
+                                       server_clock=server_clock, clear_goal=clear_goal,
+                                       credit_increase=self.wallet.credit_increase(self.realm, account_id)
+                                       if automatic else None)
+        updated = reconcile_opening_credits(updated, self.realm, account_id, receipts,
+                                            _OPENING_REWARD_KINDS) or updated
         updated = sync_goal_completion(updated, self.realm, account_id, balance) or updated
         # One atomic configuration commit changes the period, its balance base
         # and the goal together. Failed saves leave the previous period intact.
@@ -1265,6 +1353,12 @@ class Collector(object):
         if not skip_daily_reset and server_reset_due(self.config, self.realm, account_id, now, server_clock):
             self._reset_history(account_id, balance, now, automatic=True, server_clock=server_clock)
             print(PREFIX + " server game-day history restarted; default credit goal started")
+        elif get_history_state(self.config, self.realm, account_id).get("opening_credit_window"):
+            updated = reconcile_opening_credits(self.config, self.realm, account_id,
+                self.wallet.receipts(self.realm, account_id), _OPENING_REWARD_KINDS)
+            if updated is not None:
+                atomic_json(self.config_path, updated)
+                self.config = updated
         try:
             updated = sync_goal_completion(self.config, self.realm, account_id, balance)
             if updated is not None:
@@ -1277,6 +1371,7 @@ class Collector(object):
         except Exception:
             # Presentation bookkeeping must not interrupt financial capture.
             self._error("goal_completion_save_failed")
+        self._battle_movements.observe_account(self.realm + ":" + account_id, balance, time.time())
 
     def _read_server_clock(self):
         try:
@@ -1386,6 +1481,9 @@ class Collector(object):
         if self._coupon_observer is not None:
             self._coupon_observer.close()
             self._coupon_observer = None
+        if self._holiday_box_observer is not None:
+            self._holiday_box_observer.close()
+            self._holiday_box_observer = None
         if self.panel is not None:
             try:
                 self.panel.close()

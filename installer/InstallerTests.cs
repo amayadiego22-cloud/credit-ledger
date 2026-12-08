@@ -49,7 +49,7 @@ internal static class InstallerTests
         suite = Path.GetFullPath(args[0]); Directory.CreateDirectory(suite);
         Test("embedded payload SHA-256", () => Assert(InstallerEngine.Hash(InstallerEngine.Payload()) == InstallerEngine.PayloadHash, "hash"));
         foreach (string realmValue in new[] { "NA", "EU", "ASIA" })
-            foreach (string versionValue in new[] { "2.4.1.0", "2.4.1.1" })
+            foreach (string versionValue in new[] { "2.4.1.0", "2.4.1.1", "2.4.2.0", "2.4.2.1" })
             {
                 string realm = realmValue, version = versionValue;
                 Test("install " + realm + " " + version + " Unicode path", () =>
@@ -69,7 +69,47 @@ internal static class InstallerTests
             string root = Fixture("EU", "2.4.1.1", "id"); File.WriteAllText(Path.Combine(root, "game_info.xml"), "<protocol><game><id>WOT.NA.PRODUCTION</id></game></protocol>");
             Reject(() => InstallerEngine.Inspect(root), "unsupported_realm");
         });
-        Test("reject future client version", () => Reject(() => InstallerEngine.Inspect(Fixture("NA", "2.5.0.0", "future")), "unsupported_version"));
+        Test("discover Steam libraries from libraryfolders.vdf", () =>
+        {
+            string steam = Path.Combine(suite, "Steam root");
+            string library = Path.Combine(suite, "Steam library with spaces");
+            Directory.CreateDirectory(Path.Combine(steam, "steamapps"));
+            string vdf = "\"libraryfolders\" { \"0\" { \"path\" \"" +
+                steam.Replace("\\", "\\\\") + "\" } \"1\" { \"path\" \"" +
+                library.Replace("\\", "\\\\") + "\" } }";
+            File.WriteAllText(Path.Combine(steam, "steamapps", "libraryfolders.vdf"), vdf);
+            var roots = InstallerEngine.SteamGameRoots(steam).ToList();
+            Assert(roots.Contains(Path.Combine(steam, @"steamapps\common\World of Tanks\na")), "default Steam library");
+            Assert(roots.Contains(Path.Combine(library, @"steamapps\common\World of Tanks\na")), "secondary Steam library");
+        });
+        Test("inspect Steam package folder with a validated regional client", () =>
+        {
+            string steamPackage = Path.Combine(suite, "World of Tanks");
+            Directory.CreateDirectory(steamPackage);
+            string regionalRoot = Path.Combine(steamPackage, "na");
+            Directory.Move(Fixture("NA", "2.4.2.1", "steam-client"), regionalRoot);
+            File.WriteAllText(Path.Combine(regionalRoot, "game_info.xml"),
+                "<protocol wgc_publisher_id='steam'><game><id>WOT.NA.PRODUCTION</id></game></protocol>");
+            Assert(InstallerEngine.SteamClientRoots(steamPackage).Contains(regionalRoot), "registry package root expansion");
+            var selected = InstallerEngine.InspectSelection(steamPackage);
+            Assert(selected.Root == regionalRoot && selected.IsSteam && selected.Version == "2.4.2.1", "selected Steam client");
+            Assert(InstallerEngine.InspectSelection(regionalRoot).Root == regionalRoot, "regional Steam folder still works");
+            File.WriteAllText(Path.Combine(regionalRoot, "game_info.xml"),
+                "<protocol wgc_publisher_id='steam'><game><id>WOT.EU.PRODUCTION</id></game></protocol>");
+            Reject(() => InstallerEngine.InspectSelection(steamPackage), "not_game");
+        });
+        Test("list Steam and Wargaming Game Center clients with the same realm and version", () =>
+        {
+            string wgc = Fixture("NA", "2.4.2.1", "game-center");
+            string steam = Fixture("NA", "2.4.2.1", "steam");
+            File.WriteAllText(Path.Combine(steam, "game_info.xml"),
+                "<protocol wgc_publisher_id='steam'><game><id>WOT.NA.PRODUCTION</id></game></protocol>");
+            var installs = InstallerEngine.InspectCandidates(new[] { wgc, steam, Path.Combine(steam, ".") });
+            Assert(installs.Count == 2, "keep distinct roots and collapse duplicate Steam paths");
+            Assert(installs.Single(g => g.Root == steam).ToString().Contains("(Steam)"), "Steam label");
+            Assert(installs.Single(g => g.Root == wgc).ToString().Contains("(Wargaming Game Center)"), "Game Center label");
+        });
+        Test("reject future client version", () => Reject(() => InstallerEngine.Inspect(Fixture("NA", "2.4.2.2", "future")), "unsupported_version"));
         Test("reject active paths mismatch", () =>
         {
             string root = Fixture("NA", "2.4.1.1", "paths"); File.WriteAllText(Path.Combine(root, "paths.xml"), "<root><Paths><Path mask='*.wotmod'>../outside</Path></Paths></root>");
@@ -117,7 +157,7 @@ internal static class InstallerTests
             DateTime before = File.GetLastWriteTimeUtc(Target(root)); var result = engine.Apply(root, false, p => { });
             Assert(File.GetLastWriteTimeUtc(Target(root)) == before && result.Backup == null, "idempotent");
         });
-        foreach (string activeValue in new[] { "2.4.1.0", "2.4.1.1" })
+        foreach (string activeValue in new[] { "2.4.1.0", "2.4.1.1", "2.4.2.0", "2.4.2.1" })
         {
             string active = activeValue;
             Test("one current copy, older clients cleaned, future clients kept for " + active, () =>
@@ -133,7 +173,7 @@ internal static class InstallerTests
                 Package(disabled, InstallerEngine.ModId, "0.3.0");
                 string foreign = Path.Combine(dir, "credit_ledger_unrelated.wotmod.disabled");
                 Package(foreign, "another.mod", "1.0");
-                string inactiveVersion = active == "2.4.1.0" ? "2.4.1.1" : "2.4.1.0";
+                string inactiveVersion = active == "2.4.1.1" ? "2.4.1.0" : "2.4.1.1";
                 string inactive = Path.Combine(root, "mods", inactiveVersion, "old credit ledger.wotmod");
                 string inactiveDisabled = inactive + ".disabled";
                 Package(inactive, InstallerEngine.ModId, "0.22.6");
@@ -270,9 +310,9 @@ internal static class InstallerTests
         });
         Test("preserves wallet, goals, history and future version folders", () =>
         {
-            string root = Fixture("NA", "2.4.1.1", "data"); string data = Path.Combine(root, "mods", "configs", "credit_ledger"); Directory.CreateDirectory(data);
+            string root = Fixture("NA", "2.4.2.0", "data"); string data = Path.Combine(root, "mods", "configs", "credit_ledger"); Directory.CreateDirectory(data);
             foreach (string f in new[] { "wallet.json", "ledger.json", "config.json" }) File.WriteAllText(Path.Combine(data, f), "USER DATA " + f);
-            string inactive = Path.Combine(root, "mods", "2.4.2.0", InstallerEngine.FileName); Package(inactive, InstallerEngine.ModId, "0.22.6"); byte[] before = File.ReadAllBytes(inactive);
+            string inactive = Path.Combine(root, "mods", "2.4.2.1", InstallerEngine.FileName); Package(inactive, InstallerEngine.ModId, "0.22.6"); byte[] before = File.ReadAllBytes(inactive);
             Engine().Apply(root, false, p => { }); Engine().Apply(root, true, p => { });
             foreach (string f in Directory.GetFiles(data)) Assert(File.ReadAllText(f) == "USER DATA " + Path.GetFileName(f), "data preserved");
             Assert(before.SequenceEqual(File.ReadAllBytes(inactive)), "inactive preserved");

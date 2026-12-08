@@ -128,16 +128,56 @@ def _normalize_resources(value):
     return normalized
 
 
+def _normalize_vehicle_credits(value, vehicles, aggregate):
+    """Optional complete attribution; the battle aggregate is never replaced.
+
+    IDs, every income/expense component and known reserve subtotals must agree
+    with the independently verified battle. Missing detail remains absent.
+    """
+    if not isinstance(value, list) or not 1 <= len(value) <= 64:
+        raise LedgerValidationError("vehicle_credits must be a nonempty bounded list")
+    if aggregate is None:
+        raise LedgerValidationError("vehicle_credits require complete battle credits")
+    expected = set(vehicle["vehicle_type_id"] for vehicle in vehicles)
+    result, seen = [], set()
+    for row in value:
+        _keys(row, ("vehicle_type_id", "credits"), (), "vehicle_credits row")
+        identity = _identifier(row["vehicle_type_id"], "vehicle_credits.vehicle_type_id")
+        if not identity.isdigit() or not 0 < int(identity) < 2147483648:
+            raise LedgerValidationError("vehicle credit identity must be a positive type ID")
+        identity = text_type(int(identity))
+        if identity in seen or identity not in expected:
+            raise LedgerValidationError("vehicle credit identities must match the battle")
+        seen.add(identity)
+        result.append({"vehicle_type_id": identity,
+                       "credits": _normalize_credits(row["credits"])})
+    if seen != expected:
+        raise LedgerValidationError("vehicle credit rows must cover every battle vehicle")
+    if sum(row["credits"]["gross"] for row in result) != aggregate["gross"]:
+        raise LedgerValidationError("vehicle gross credits disagree with the battle")
+    for category in EXPENSE_CATEGORIES:
+        if sum(row["credits"]["expenses"][category] for row in result) != aggregate["expenses"][category]:
+            raise LedgerValidationError("vehicle expenses disagree with the battle")
+    if "reserves" in aggregate:
+        known = [row["credits"]["reserves"] for row in result if "reserves" in row["credits"]]
+        for kind in ("personal", "clan"):
+            subtotal = sum(row[kind] for row in known)
+            total = aggregate["reserves"][kind]
+            if subtotal > total or (len(known) == len(result) and subtotal != total):
+                raise LedgerValidationError("vehicle reserves disagree with the battle")
+    return result
+
+
 def _normalize_record(value):
     _keys(value, ("region", "account_id", "battle_id", "occurred_at", "status"),
-          ("credits", "resources", "vehicles", "battle_mode"), "result")
+          ("credits", "resources", "vehicles", "battle_mode", "vehicle_credits"), "result")
     status = value["status"]
     if status not in ("pending", "final"):
         raise LedgerValidationError("status must be pending or final")
     credits = value.get("credits")
     if credits is None and status == "final":
         raise LedgerValidationError("final results require complete credits")
-    return {
+    normalized = {
         "region": _text(value["region"], "region").upper(),
         "account_id": _identifier(value["account_id"], "account_id"),
         "battle_id": _identifier(value["battle_id"], "battle_id"),
@@ -148,6 +188,12 @@ def _normalize_record(value):
         "vehicles": _normalize_vehicles(value.get("vehicles", [])),
         "battle_mode": _normalize_battle_mode(value.get("battle_mode")),
     }
+    if "vehicle_credits" in value:
+        if status != "final":
+            raise LedgerValidationError("vehicle credits require a final battle result")
+        normalized["vehicle_credits"] = _normalize_vehicle_credits(
+            value["vehicle_credits"], normalized["vehicles"], normalized["credits"])
+    return normalized
 
 
 def _normalize_battle_mode(value):
@@ -271,6 +317,17 @@ class EconomyLedger(object):
         # Preserve the complete result; final-to-final corrections still replace.
         if previous is not None and previous["status"] == "final" and record["status"] == "pending":
             return "ignored_pending"
+        if (previous is not None and previous["status"] == record["status"] == "final"
+                and "vehicle_credits" not in record and "vehicle_credits" in previous
+                and record["credits"] == previous["credits"]
+                and set(v["vehicle_type_id"] for v in record["vehicles"]) ==
+                    set(v["vehicle_type_id"] for v in previous["vehicles"])):
+            # A legacy/late callback can omit optional attribution while
+            # repeating the same independently verified totals and vehicles.
+            # Preserve that evidence only when every financial component and
+            # vehicle identity still agrees; corrections invalidate stale detail.
+            record["vehicle_credits"] = _normalize_vehicle_credits(
+                previous["vehicle_credits"], record["vehicles"], record["credits"])
         if previous == record:
             return "unchanged"
         self._records[key] = record

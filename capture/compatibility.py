@@ -9,7 +9,8 @@ except NameError:
 
 
 SUPPORTED_REALMS = ("NA", "EU", "ASIA")
-SUPPORTED_CLIENTS = ("2.4.1.0", "2.4.1.1")
+CLIENT_VERSION = "2.4.2.1"
+SUPPORTED_CLIENTS = ("2.4.1.0", "2.4.1.1", "2.4.2.0", CLIENT_VERSION)
 
 
 def client_version(version_document):

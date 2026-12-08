@@ -90,6 +90,18 @@ class WalletTests(unittest.TestCase):
         self.assertEqual(other["external_credits"], 150000)
         self.assertFalse(self.wallet.reconciliation("EU", "102", self.ledger, None)["ready"])
 
+    def test_reserve_stock_reads_the_credited_currency_only(self):
+        data = {"currencyReserveCredits": 750000, "currencyReserveGold": 500,
+                "currencyReserveFreeXP": 6000, "credits": 1000}
+        receipt = reward_receipt(message(data=data), "piggyBankSmashed", AFTER)
+        self.assertEqual(receipt["credits"], 750000)
+        self.assertEqual(receipt["title"], "Almac\u00e9n de reserva")
+        for bad in (0, -100, True, "750000"):
+            data["currencyReserveCredits"] = bad
+            self.assertIsNone(reward_receipt(message(data=data), "piggyBankSmashed", AFTER))
+        self.assertIsNone(reward_receipt(message(data={"currencyReserveGold": 500}),
+                                         "piggyBankSmashed", AFTER))
+
     def test_only_actual_integer_credit_rewards_are_read(self):
         for amount in (True, "150000", 150000.5, None):
             self.assertIsNone(reward_receipt(message(data={"detailedRewards": {"q": {"credits": amount}}}), "tokenQuests", AFTER))

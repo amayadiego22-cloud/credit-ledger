@@ -179,21 +179,101 @@ def history_ledger(ledger, region, account_id, config):
     return current
 
 
-def _history_row(record, by_battle):
+def _verified_vehicle_credits(record):
+    """Return only a complete, reconciled native split; legacy totals stay whole."""
+    vehicles = record.get("vehicles", [])
+    rows = record.get("vehicle_credits")
+    if record.get("status") != "final" or not isinstance(rows, list) or not vehicles or len(rows) != len(vehicles):
+        return None
+    identities = [vehicle["vehicle_type_id"] for vehicle in vehicles]
+    if len(set(identities)) != len(identities):
+        return None
+    fields = ("repair", "ammo", "consumables", "other")
+    split, sums = {}, dict((field, 0) for field in ("gross",) + fields)
+    try:
+        for row in rows:
+            identity, credits = row["vehicle_type_id"], row["credits"]
+            if identity not in identities or identity in split:
+                return None
+            amounts = {"gross": credits["gross"]}
+            amounts.update(dict((field, credits["expenses"][field]) for field in fields))
+            if any(exact_amount(amount) is None or amount < 0 for amount in amounts.values()):
+                return None
+            reserves = credits.get("reserves")
+            if reserves is not None:
+                if (not isinstance(reserves, dict) or set(reserves) != set(("personal", "clan")) or
+                        any(exact_amount(value) is None or value < 0 for value in reserves.values()) or
+                        sum(reserves.values()) > credits["gross"]):
+                    return None
+            split[identity] = copy.deepcopy(credits)
+            for field, amount in amounts.items():
+                sums[field] += amount
+        aggregate = record["credits"]
+        if sums["gross"] != aggregate["gross"] or any(sums[field] != aggregate["expenses"][field] for field in fields):
+            return None
+        if aggregate.get("reserves") is not None and all("reserves" in value for value in split.values()):
+            for kind in ("personal", "clan"):
+                if sum(value["reserves"][kind] for value in split.values()) != aggregate["reserves"][kind]:
+                    return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return split
+
+
+def _vehicle_projections(record):
+    """One accounting record stays one battle, with independent tank projections."""
+    split = _verified_vehicle_credits(record)
+    if split is None or len(record.get("vehicles", [])) < 2:
+        return [(record, False)]
+    projected = []
+    for vehicle in record["vehicles"]:
+        current = copy.deepcopy(record)
+        identity = vehicle["vehicle_type_id"]
+        current["vehicles"] = [copy.deepcopy(vehicle)]
+        current["credits"] = copy.deepcopy(split[identity])
+        current["vehicle_credits"] = [{"vehicle_type_id": identity, "credits": copy.deepcopy(split[identity])}]
+        # Other resources and receipt rewards were not supplied per tank.
+        current["resources"] = {}
+        projected.append((current, True))
+    return projected
+
+
+def _vehicle_projection(record, vehicle_key):
+    for current, projected in _vehicle_projections(record):
+        if _vehicle_identity(current)[0] == vehicle_key:
+            return current, projected
+    return None, False
+
+
+def _history_row(record, by_battle, projected=False):
     """Use the same metadata and receipt annotations in every history view."""
     credit = record["credits"]
     seen, rewards = set(), []
-    for part in by_battle.get(record["battle_id"], []):
+    for part in (() if projected else by_battle.get(record["battle_id"], [])):
         if part["quest_id"] not in seen:
             seen.add(part["quest_id"])
             rewards.append(copy.deepcopy(part))
-    return {"battle_id": record["battle_id"],
+    row = {"battle_id": record["battle_id"],
             "vehicles": copy.deepcopy(record.get("vehicles", [])),
             "battle_mode": battle_mode_payload(record.get("battle_mode")),
             "occurred_at": record["occurred_at"], "time_label": _time_label(record["occurred_at"]),
             "gross_credits": credit["gross"], "expenses": copy.deepcopy(credit["expenses"]),
             "reserves": copy.deepcopy(credit.get("reserves")),
             "net_credits": credit["gross"] - sum(credit["expenses"].values()), "rewards": rewards}
+    split = _verified_vehicle_credits(record)
+    row["vehicle_breakdown_available"] = split is not None
+    row["vehicle_breakdown"] = []
+    if split is not None:
+        for vehicle in record["vehicles"]:
+            credits = split[vehicle["vehicle_type_id"]]
+            row["vehicle_breakdown"].append({"vehicle_type_id": vehicle["vehicle_type_id"],
+                "vehicle": copy.deepcopy(vehicle), "gross_credits": credits["gross"],
+                "expenses": copy.deepcopy(credits["expenses"]),
+                "reserves": copy.deepcopy(credits.get("reserves")),
+                "net_credits": credits["gross"] - sum(credits["expenses"].values())})
+    if projected:
+        row["projection_context"] = "vehicle"
+    return row
 
 
 def _mode_identity(mode):
@@ -217,29 +297,30 @@ def _vehicle_identity(record):
 def _vehicle_groups(visible_ledger, region, account_id):
     """Small, whole-period summaries; histories are requested one at a time.
 
-    Results with several own vehicles report one native credit aggregate. Keep
-    that aggregate in a separate bucket instead of inventing per-tank income.
+    Results with a verified native split contribute each tank's own credits.
+    Legacy aggregates remain in a separate bucket, without inferred shares.
     Names and tiers are presentation only; the native type ID identifies a tank.
     """
     grouped = {}
     records = sorted(visible_ledger.list_results(region, account_id),
                      key=lambda row: (row["occurred_at"], row["battle_id"]), reverse=True)
     for record in records:
-        key, label, vehicle = _vehicle_identity(record)
-        if key not in grouped:
-            grouped[key] = {"label": label, "vehicle": copy.deepcopy(vehicle),
-                            "ledger": type(visible_ledger)()}
-        group = grouped[key]
-        if vehicle is not None:
-            # Prefer the latest resolved name while retaining older native art
-            # or tier if a later result could not resolve that optional detail.
-            saved = group["vehicle"]
-            for field in ("name", "tier", "icon"):
-                if (saved[field] is None or (field == "name" and
-                        saved[field] == u"Veh\u00edculo " + saved["vehicle_type_id"])):
-                    saved[field] = vehicle[field]
-            group["label"] = saved["name"]
-        group["ledger"].upsert_result(record)
+        for current, projected in _vehicle_projections(record):
+            key, label, vehicle = _vehicle_identity(current)
+            if key not in grouped:
+                grouped[key] = {"label": label, "vehicle": copy.deepcopy(vehicle),
+                                "ledger": type(visible_ledger)()}
+            group = grouped[key]
+            if vehicle is not None:
+                # Prefer the latest resolved name while retaining older native art
+                # or tier if a later result could not resolve that optional detail.
+                saved = group["vehicle"]
+                for field in ("name", "tier", "icon"):
+                    if (saved[field] is None or (field == "name" and
+                            saved[field] == u"Veh\u00edculo " + saved["vehicle_type_id"])):
+                        saved[field] = vehicle[field]
+                group["label"] = saved["name"]
+            group["ledger"].upsert_result(current)
     result = []
     for key, group in grouped.items():
         summary = group["ledger"].summary(region, account_id)
@@ -279,9 +360,10 @@ def _vehicle_selection(visible_ledger, region, account_id, by_battle,
     records = sorted(visible_ledger.list_results(region, account_id, include_pending=False),
                      key=lambda row: (row["occurred_at"], row["battle_id"]), reverse=True)
     for record in records:
-        if (_vehicle_identity(record)[0] == vehicle_key and
+        current, projected = _vehicle_projection(record, vehicle_key)
+        if (current is not None and
                 (mode_key == "all" or _mode_identity(record.get("battle_mode"))[0] == mode_key)):
-            selection["history"].append(_history_row(record, by_battle))
+            selection["history"].append(_history_row(current, by_battle, projected))
             if len(selection["history"]) == 100:
                 break
     return selection
@@ -332,27 +414,35 @@ def _mode_groups(visible_ledger, region, account_id, by_battle, include_history=
 
 def _history_archive(ledger, region, account_id, config, now_utc, server_clock,
                      all_receipts, requested):
-    """Expose all prior-day summaries and one bounded exact selection.
+    """Expose native day summaries and one bounded exact selection.
 
     Archive browsing does not change the live period, selected live vehicle,
     balance, or goal. Its summaries use every captured final result for the
     chosen native server day, irrespective of manual visible-history resets.
     """
     periods = partition_server_days(ledger, region, account_id, config, now_utc,
-                                   server_clock, all_receipts)
+                                   server_clock, all_receipts, include_current=True)
     archive = {"ready": periods["ready"], "days": [], "selection": None,
                "scope_note": u"Solo se muestran partidas y recompensas registradas por el mod; los importes de batallas ya descuentan sus gastos."}
-    selected = None
-    for period in periods["days"]:
+    def describe(period):
         summary = period["ledger"].summary(region, account_id)
-        archive["days"].append({"key": period["key"], "label": period["label"],
+        external = external_reward_rows(period["receipts"], all_receipts)
+        return {"key": period["key"], "date": period["date"], "label": period["label"],
             "summary": summary, "battle_count": summary["battle_count"],
+            "pending_battles": summary["pending_battles"],
             "net_credits": summary["net_credits"], "history_total": summary["battle_count"],
-            "external_credits": external_reward_total(period["receipts"], all_receipts)})
-        if isinstance(requested, dict) and requested.get("day_key") == period["key"]:
-            selected = period
+            "external_credits": sum(row["credits"] for row in external),
+            "external_reward_count": len(external)}
+
+    ongoing = periods.get("current_day")
+    if ongoing is not None:
+        archive["current_day"] = describe(ongoing)
+    archive["days"] = [describe(period) for period in periods["days"]]
     if not isinstance(requested, dict):
         return archive
+    day_key = requested.get("day_key")
+    selected = ongoing if ongoing is not None and ongoing["key"] == day_key else next(
+        (period for period in periods["days"] if period["key"] == day_key), None)
     empty = type(ledger)().summary(region, account_id)
     mode_key, vehicle_key = requested.get("mode_key", "all"), requested.get("vehicle_key", "all")
     selection = {"day_key": requested.get("day_key"), "label": selected["label"] if selected else "",
@@ -383,14 +473,21 @@ def _history_archive(ledger, region, account_id, config, now_utc, server_clock,
     if vehicle_key != "all" and not any(group["key"] == vehicle_key for group in selection["vehicle_groups"]):
         return archive
     scoped = type(ledger)()
+    projected_battles = set()
     for record in mode_ledger.list_results(region, account_id, include_pending=False):
-        if vehicle_key == "all" or _vehicle_identity(record)[0] == vehicle_key:
-            scoped.upsert_result(record)
+        current, projected = (record, False) if vehicle_key == "all" else _vehicle_projection(record, vehicle_key)
+        if current is not None:
+            scoped.upsert_result(current)
+            if projected:
+                projected_battles.add(current["battle_id"])
     summary = scoped.summary(region, account_id)
+    if mode_key == "all" and vehicle_key == "all":
+        summary["pending_battles"] = (archive["current_day"] if selected is ongoing else
+            next(day for day in archive["days"] if day["key"] == day_key))["pending_battles"]
     selection.update(available=True, summary=summary, history_total=summary["battle_count"])
     records = sorted(scoped.list_results(region, account_id, include_pending=False),
                      key=lambda row: (row["occurred_at"], row["battle_id"]), reverse=True)
-    selection["history"] = [_history_row(record, by_battle) for record in records[:100]]
+    selection["history"] = [_history_row(record, by_battle, record["battle_id"] in projected_battles) for record in records[:100]]
     # Extra receipts cannot safely be attributed to one mode or tank. Keep their
     # day-wide total separate so it never masquerades as tank battle earnings.
     selection["external_credits"] = external_reward_total(selected["receipts"], all_receipts)

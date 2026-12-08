@@ -6,7 +6,7 @@
 
 Mod para **World of Tanks PC de Wargaming** que muestra cuánto ganas o pierdes en créditos, tus gastos y el progreso de una meta personal.
 
-**Versión estable: 0.22.14 · Español / English**
+**Versión estable: 0.22.28 · Español / English**
 
 [English guide](README-en.md) · [Guía de uso](LEEME.md) · [Compilar el proyecto](docs/BUILD.md) · [WGMods](https://wgmods.net/8056/)
 
@@ -49,18 +49,15 @@ Elige entre el panel ampliado y el círculo de progreso. El control para moverlo
 - Español e inglés al instante, y una celebración breve al completar la meta.
 - Instalador para Windows incluido en el ZIP, con barra de progreso y botón «Finalizar». Detecta y retira copias anteriores de Credit Ledger; limpia las carpetas de clientes antiguos solo si quedan vacías.
 
-## Novedades de 0.22.14
+## Novedades de 0.22.28
 
-- Búsqueda de partida: reconoce las colas nativas comunes, Fortalezas, eventos Halloween/Torre Oscura y Last Stand, Topografía y torneos de Cazador de Acero sin cargar modos inactivos. La comprobación visual en cada modo disponible sigue pendiente.
-- Meta predeterminada: 100.000 créditos adicionales para cada nueva cuenta o período; conserva metas positivas y reconoce el 0 elegido expresamente por el usuario.
-- Instalador **0.22.14.3**: progreso por etapas, 100 % solo al completar, «Finalizar» para cerrar y reintento si falla. Elimina copias antiguas y deshabilitadas identificadas como Credit Ledger, incluidas las de clientes anteriores, con respaldo y restauración si hay un error.
-- Verificación: **450 pruebas de Python, 44 del motor del instalador y 13 del formulario**. Las pruebas automatizadas y los contratos nativos no equivalen a una prueba conectada en cada modo y región.
+- El conteo de ingresos y gastos continúa al cambiar entre el círculo, el widget abierto y el encabezado de «Ver detalles». La animación espera al garaje despejado y actualiza los números con menor frecuencia.
+- El calendario del historial incluye los abonos identificados del Almacén de reserva y Operaciones Festivas, además del resultado neto de las partidas.
+- El instalador detecta tanto Wargaming Game Center como Steam. El ZIP también incluye el archivo .wotmod para instalación manual.
 
 ## Compatibilidad de esta versión
 
-WoT **2.4.1.0 y 2.4.1.1**, regiones **NA, EU y ASIA**. La compatibilidad con otras versiones debe revisarse antes de instalar. Lesta/Mir Tankov, Blitz y el cliente de prueba común no están cubiertos.
-
-Las pruebas conectadas anteriores de contabilidad de EU (+49.640) y ASIA (+64.197) se realizaron en **2.4.1.0**. En 2.4.1.1 el usuario confirmó las correcciones del garaje y el círculo; esto no equivale a una nueva prueba conectada en las tres regiones.
+El ZIP incluye el paquete manual para **WoT 2.4.2.1**, para NA, EU y ASIA. El archivo instalado se verificó en el cliente NA de Game Center. Pasaron 502 pruebas de Python y 68 del instalador. El conteo en las tres vistas se comprobó con un puente simulado. La comprobación de fluidez en una partida real queda pendiente.
 
 ## Descargar e instalar
 
@@ -68,7 +65,7 @@ Descarga el ZIP de la versión desde [Releases](https://github.com/amayadiego22-
 
 1. Cierra World of Tanks por completo.
 2. Extrae el ZIP en una carpeta.
-3. Ejecuta `CreditLedger-Setup-0.22.14.exe`, selecciona tu instalación y pulsa «Instalar / Actualizar».
+3. Ejecuta `CreditLedger-Setup-0.22.28.exe`, selecciona tu instalación y pulsa «Instalar / Actualizar».
 4. Espera el 100 % y pulsa «Finalizar» para cerrar el instalador.
 5. Abre el juego y entra al garaje.
 

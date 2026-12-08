@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert');
 module.exports=async function qaCelebration(env){
     const {context,gamefaceHtml,nativeBootstrap,installQaArt,checks,errors,example}=env;
     const source=fs.readFileSync(path.join(__dirname,'..','ledger.js'),'utf8');
-    const ACCOUNT='NA:123',ES='¡Meta alcanzada! ¡Buen trabajo!',EN='Goal reached! Well done!';
+    const ACCOUNT='NA:123',ES='¡Meta cumplida!',EN='Goal reached!';
     const clone=value=>JSON.parse(JSON.stringify(value));
     function fixture(mode='widget',language='es'){
         const p=clone(example);p.account_context=ACCOUNT;p.view_mode=mode;p.language=language;
@@ -21,7 +21,7 @@ module.exports=async function qaCelebration(env){
         await surface.evaluate(installQaArt);await surface.evaluate(nativeBootstrap,clone(payload));
         await surface.evaluate(options=>{
             window.isDomBuilt=true;window.__nativeReady=!options.nativePending;window.__acks=[];window.__mutations=[];window.__moves=[];
-            window.__languageCalls=[];window.__celebrationTimers=[];window.__completionDelays=[];
+            window.__languageCalls=[];window.__completionDelays=[];
             window.model.onAcknowledgeGoalCompletion=function(args){window.__acks.push(args);if(options.failAck){throw new Error('Fixture acknowledgement write failure');}const current=JSON.parse(window.model.payload);
                 if(options.rejectFirstAckGeneration&&window.__acks.length===1){current.completion_display={ready:false,generation:8,account_context:current.account_context};}
                 else{current.goal_completion=null;}
@@ -38,27 +38,35 @@ module.exports=async function qaCelebration(env){
             if(!options.realTimers){Date.now=function(){return epoch+elapsed;};}
             window.__cancelRealTimeout=cancel;
             window.setTimeout=function(fn,delay){
-                if(delay!==2800&&delay!==1500&&delay!==1000&&delay!==200){return schedule(fn,delay);}
+                if(delay!==1500&&delay!==1000&&delay!==200){return schedule(fn,delay);}
                 const timer={delay,due:elapsed+delay,fired:false,cancelled:false,fn};
                 timer.id=options.realTimers?schedule(function(){timer.fired=true;fn();},delay):nextId--;
-                window.__completionDelays.push(timer);if(delay===2800){window.__celebrationTimers.push(timer);}return timer.id;
+                window.__completionDelays.push(timer);return timer.id;
             };
             window.clearTimeout=function(id){window.__completionDelays.forEach(t=>{if(t.id===id&&!t.fired){t.cancelled=true;}});if(id>=0){return cancel(id);}};
             window.__advanceCompletion=function(ms){
                 const target=elapsed+ms;let calls=0;
                 while(true){
                     const due=window.__completionDelays.filter(t=>!t.cancelled&&!t.fired&&t.due<=target).sort((a,b)=>a.due-b.due)[0];
-                    if(!due){break;}if(++calls>25){throw new Error('Unbounded completion timer loop');}
+                    if(!due){break;}if(++calls>Math.ceil(ms/200)+8){throw new Error('Unbounded completion timer loop');}
                     elapsed=due.due;due.fired=true;due.fn();
                 }
                 elapsed=target;
             };
-            window.__finishCelebration=function(){
-                const active=window.__celebrationTimers.filter(t=>!t.cancelled&&!t.fired);
-                if(active.length){window.__advanceCompletion(Math.max(...active.map(t=>t.due))-elapsed);}
-            };
         },options);
-        await surface.setContent(gamefaceHtml);await surface.addScriptTag({content:source});
+        await surface.setContent(gamefaceHtml);
+        await surface.evaluate(()=>{
+            const selector='.lc-window-celebrating, .lc-minimized-celebrating';
+            let active=false;
+            window.__celebrationCount=0;
+            const observer=new MutationObserver(()=>{
+                const next=!!document.querySelector(selector);
+                if(next&&!active){window.__celebrationCount++;}
+                active=next;
+            });
+            for(const id of ['lc-window','lc-minimized']){observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['class']});}
+        });
+        await surface.addScriptTag({content:source});
         if(!options.nativePending){await surface.waitForFunction(()=>window.__nativeSize.width!==256);}
         return surface;
     }
@@ -76,17 +84,24 @@ module.exports=async function qaCelebration(env){
         },event);
         if(settle){await advance(surface,1500);}
     }
-    async function counts(surface){return surface.evaluate(()=>({acks:window.__acks.length,timers:window.__celebrationTimers.length,
-        active:window.__celebrationTimers.filter(t=>!t.fired&&!t.cancelled).length}));}
-    async function finish(surface){await surface.evaluate(()=>window.__finishCelebration());}
+    async function counts(surface){return surface.evaluate(()=>({acks:window.__acks.length,timers:window.__celebrationCount,
+        active:document.querySelector('.lc-window-celebrating, .lc-minimized-celebrating')?1:0}));}
+    async function finish(surface){
+        const button=surface.locator('.lc-celebration-ack:visible, .lc-minimized-celebrating .lc-minimized-restore');
+        if(await button.count()){await button.click();}
+    }
+    function widgetLabel(surface){return surface.locator('#lc-widget-celebration-ack .lc-celebration-label');}
+    function detailsLabel(surface){return surface.locator('#lc-goal-celebration-ack .lc-celebration-label');}
     async function noCelebration(surface){
         assert.strictEqual(await surface.locator('#lc-widget').evaluate(n=>n.classList.contains('lc-widget-celebrating')),false);
         assert.strictEqual(await surface.locator('.lc-goal-celebrating').count(),0);
+        assert.strictEqual(await surface.locator('.lc-minimized-celebrating').count(),0);
     }
     async function assertWidgetBounds(surface,width){
         const bounds=await surface.evaluate(()=>{
             const outer=document.getElementById('lc-window').getBoundingClientRect();
-            const ids=['lc-widget-status','lc-widget-progress','lc-widget-percent','lc-widget-details','lc-widget-close','lc-widget-chart'];
+            const status=document.getElementById('lc-widget-celebration-ack');
+            const ids=[status.classList.contains('lc-hidden')?'lc-widget-status':status.id,'lc-widget-progress','lc-widget-percent','lc-widget-details','lc-widget-close','lc-widget-chart'];
             const nodes=ids.map(id=>{const n=document.getElementById(id),r=n.getBoundingClientRect();
                 const range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect();
                 return {id,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,
@@ -112,8 +127,9 @@ module.exports=async function qaCelebration(env){
 
     const widget=await createSurface(fixture());
     await achieve(widget);
-    assert.strictEqual(await widget.locator('#lc-widget-status').textContent(),ES);
-    assert.strictEqual(await widget.locator('#lc-widget-status').evaluate(n=>getComputedStyle(n).color),'rgb(141, 211, 106)');
+    assert.strictEqual(await widgetLabel(widget).textContent(),ES);
+    assert.strictEqual(await widgetLabel(widget).evaluate(n=>getComputedStyle(n).color),'rgb(226, 234, 223)');
+    assert.strictEqual(await widget.locator('#lc-widget-celebration-ack').evaluate(n=>getComputedStyle(n).borderLeftColor),'rgb(165, 230, 121)');
     assert.strictEqual(await widget.locator('#lc-widget').evaluate(n=>n.classList.contains('lc-widget-celebrating')),true);
     assert.deepStrictEqual(await widget.evaluate(()=>window.__acks),[]);
     assert.deepStrictEqual(await counts(widget),{acks:0,timers:1,active:1});
@@ -121,30 +137,32 @@ module.exports=async function qaCelebration(env){
     assert.strictEqual(await widget.locator('#lc-widget-progress').textContent(),'1.000.000 / 1.000.000 créditos');
     await assertWidgetBounds(widget,624);
     await widget.waitForTimeout(180);await widget.locator('#lc-window').screenshot({path:path.join(__dirname,'celebration-es-preview.png')});
-    checks.push('A new confirmed attainment shows green Spanish congratulations in the existing624x208 widget after a stable visible garage, retains actual100-percent progress and earned/target credits, and stays unacknowledged until the full effect finishes');
-    const particles=await widget.locator('#lc-celebration-sparks').evaluate(layer=>{
-        const style=getComputedStyle(layer),r=layer.getBoundingClientRect(),parent=layer.parentNode.getBoundingClientRect();
-        return {pointer:style.pointerEvents,hidden:layer.getAttribute('aria-hidden'),width:r.width,height:r.height,
-            clipped:style.overflow,
-            bounds:r.left>=parent.left&&r.right<=parent.right&&r.top>=parent.top&&r.bottom<=parent.bottom,
-            particles:Array.from(layer.querySelectorAll('.lc-spark')).map(n=>({pointer:getComputedStyle(n).pointerEvents,
-                duration:getComputedStyle(n).animationDuration,iterations:getComputedStyle(n).animationIterationCount}))};
+    checks.push('A confirmed attainment shows green Spanish congratulations after the garage settles and retains the actual progress and earned/target credits');
+    const accent=await widget.locator('#lc-widget-celebration-ack .lc-celebration-check').evaluate(check=>{
+        const style=getComputedStyle(check,'::after'),r=check.getBoundingClientRect();
+        return {pointer:style.pointerEvents,hidden:check.getAttribute('aria-hidden'),
+            width:r.width,height:r.height,shadow:style.boxShadow,duration:style.animationDuration,
+            iterations:style.animationIterationCount,animations:document.getAnimations().map(animation=>animation.animationName),
+            panelPulse:getComputedStyle(document.getElementById('lc-window'),'::after').animationName};
     });
-    assert.strictEqual(particles.pointer,'none');assert.strictEqual(particles.hidden,'true');
-    assert(particles.bounds&&particles.width>0&&particles.height>0);assert.strictEqual(particles.clipped,'hidden');
-    assert(particles.particles.length>0&&particles.particles.length<=24);
-    particles.particles.forEach(p=>{assert.strictEqual(p.pointer,'none');assert(!p.iterations.includes('infinite'));assert(parseFloat(p.duration)<=1.5);});
+    assert.deepStrictEqual(accent,{pointer:'none',hidden:'true',width:22,height:22,shadow:'none',
+        duration:'2s',iterations:'infinite',animations:['lc-completion-pulse'],panelPulse:'none'});
     await widget.locator('#lc-widget-drag-bar').dispatchEvent('mousedown',{button:0,clientX:30,clientY:20});
     await widget.locator('#lc-widget-drag-bar').dispatchEvent('mouseup',{button:0});
     assert.deepStrictEqual(await widget.evaluate(()=>window.__moves.map(x=>x.on)),[true,false]);
     assert.strictEqual(await widget.locator('#credit-ledger-view').evaluate(n=>getComputedStyle(n).pointerEvents),'none');
     assert.strictEqual(await widget.locator('#lc-window').getAttribute('aria-modal'),'false');
     assert.deepStrictEqual(await widget.evaluate(()=>window.__mutations),[]);
-    checks.push('Small finite spark bursts stay clipped inside the widget with at most24 decorative particles, no pointer capture or modal layer; native drag remains usable and the effect performs no finance/history/goal mutations');
+    assert.deepStrictEqual(await widget.evaluate(()=>window.__acks),[]);
+    checks.push('One small opacity pulse repeats every two seconds without a window-wide effect or interference with drag');
+    const widgetGoal=await widget.evaluate(()=>JSON.parse(window.model.payload).goal);
+    await update(widget,{balance:23048307,goal:Object.assign({},widgetGoal,{current:1048307})});
+    assert.strictEqual(await widget.locator('#lc-widget-celebration-ack .lc-celebration-excess').textContent(),'+48.307 sobre la meta');
     for(let i=0;i<3;i++){await update(widget,{message:'Datos de tu cuenta actual'});}
     assert.deepStrictEqual(await counts(widget),{acks:0,timers:1,active:1});
     await widget.locator('#lc-language-en').dispatchEvent('click');
-    assert.strictEqual(await widget.locator('#lc-widget-status').textContent(),EN);await assertWidgetBounds(widget,624);
+    assert.strictEqual(await widgetLabel(widget).textContent(),EN);await assertWidgetBounds(widget,624);
+    assert.strictEqual(await widget.locator('#lc-widget-celebration-ack .lc-celebration-excess').textContent(),'+48,307 above goal');
     assert.deepStrictEqual(await counts(widget),{acks:0,timers:1,active:1});
     await widget.locator('#lc-window').screenshot({path:path.join(__dirname,'celebration-en-preview.png')});
     await finish(widget);
@@ -154,7 +172,7 @@ module.exports=async function qaCelebration(env){
     await update(widget,{goal_completion:completion()});await noCelebration(widget);
     assert.deepStrictEqual(await counts(widget),{acks:1,timers:1,active:0});
     await widget.locator('#lc-window').screenshot({path:path.join(__dirname,'celebration-restored-preview.png')});
-    checks.push('Repeated payloads and a live Spanish/English language change reuse one2800ms celebration instead of restarting it; normal goal status returns afterward and the same attainment cannot replay');
+    checks.push('Payload and language changes preserve the ongoing celebration. Dismissing it restores the normal goal status and the same attainment stays acknowledged');
     await widget.close();
 
     const narrow=await createSurface(fixture('widget','en'),{viewport:{width:450,height:1000},clientWidth:434});
@@ -172,36 +190,37 @@ module.exports=async function qaCelebration(env){
     await details.evaluate(()=>{const n=document.getElementById('lc-target');n.focus();n.setSelectionRange(5,5);});
     const detailsBefore=await details.evaluate(()=>({draft:document.getElementById('lc-target').value,caret:document.getElementById('lc-target').selectionStart,mode:JSON.parse(window.model.payload).view_mode}));
     await achieve(details,completion(3));
-    assert.strictEqual(await details.locator('#lc-remaining').textContent(),ES);
+    assert.strictEqual(await detailsLabel(details).textContent(),ES);
     assert.strictEqual(await details.locator('.lc-goal-celebrating').count(),1);
     assert.strictEqual(await details.locator('#lc-widget').isVisible(),false);
     assert.deepStrictEqual(await details.evaluate(()=>({draft:document.getElementById('lc-target').value,caret:document.getElementById('lc-target').selectionStart,mode:JSON.parse(window.model.payload).view_mode})),detailsBefore);
     assert.strictEqual(await details.locator('#lc-window').getAttribute('aria-modal'),'false');
     const timersBefore=await counts(details);
     await details.locator('#lc-language-en').click();
-    assert.strictEqual(await details.locator('#lc-remaining').textContent(),EN);
+    assert.strictEqual(await detailsLabel(details).textContent(),EN);
     assert.deepStrictEqual(await counts(details),timersBefore);
     await finish(details);await noCelebration(details);
     assert.strictEqual(await details.locator('#lc-remaining').textContent(),'Goal reached.');
     await details.close();
-    checks.push('A goal completed while View details is open receives the same brief bilingual inline congratulations without forcing the widget, resizing, moving focus/caret or replacing an unsaved goal draft');
+    checks.push('Details shows bilingual congratulations and preserves the current view, size, focus and unsaved goal draft');
 
     const minimized=await createSurface(fixture('minimized'));
-    await achieve(minimized,completion(4));await noCelebration(minimized);
-    assert.deepStrictEqual(await counts(minimized),{acks:0,timers:0,active:0});
-    assert.strictEqual(await minimized.locator('#lc-minimized-restore').isVisible(),true);
-    await minimized.locator('#lc-minimized-restore').click();
-    await advance(minimized,1500);
-    await minimized.waitForFunction(()=>document.getElementById('lc-widget-status').textContent.includes('¡Buen trabajo!'));
+    await achieve(minimized,completion(4));
     assert.deepStrictEqual(await counts(minimized),{acks:0,timers:1,active:1});
-    await minimized.locator('#lc-widget-close').click();await noCelebration(minimized);
-    assert.deepStrictEqual(await counts(minimized),{acks:0,timers:1,active:0});
-    await minimized.locator('#lc-minimized-restore').click();await advance(minimized,1500);
-    assert.deepStrictEqual(await counts(minimized),{acks:0,timers:2,active:1});
-    await finish(minimized);await noCelebration(minimized);
-    assert.deepStrictEqual(await counts(minimized),{acks:1,timers:2,active:0});
+    assert.strictEqual(await minimized.locator('#lc-minimized-restore').isVisible(),true);
+    assert.strictEqual(await minimized.locator('#lc-minimized-goal-label').textContent(),'✓ Meta cumplida');
+    assert.strictEqual(await minimized.locator('#lc-minimized-percent').textContent(),'100%');
+    assert.strictEqual(await minimized.locator('#lc-minimized-drag-bar').evaluate(n=>getComputedStyle(n,'::after').animationDuration),'2s');
+    await advance(minimized,6000);
+    assert.deepStrictEqual(await counts(minimized),{acks:0,timers:1,active:1});
+    await minimized.locator('#lc-minimized-restore').click();
+    assert.deepStrictEqual(await counts(minimized),{acks:1,timers:1,active:0});
+    assert.strictEqual(await minimized.locator('#lc-minimized-restore').isVisible(),true);
+    assert.strictEqual(await minimized.locator('#lc-minimized-goal-label').textContent(),'Meta');
+    await minimized.locator('#lc-minimized-restore').click();
+    assert.strictEqual(await minimized.locator('#lc-widget').isVisible(),true);
     await minimized.close();
-    checks.push('A minimized widget retains a pending attainment without auto-expanding or acknowledging unseen feedback; minimizing an incomplete presentation preserves its event and restoring gives the full effect before acknowledging once');
+    checks.push('The minimized circle pulses every two seconds without opening itself. The first click dismisses the celebration and the next opens the widget');
 
     for(const kind of ['disabled','goal-reset','history-reset','account','unknown']){
         const surface=await createSurface(fixture());await achieve(surface,completion(10));
@@ -230,11 +249,11 @@ module.exports=async function qaCelebration(env){
 
     const reduced=await createSurface(fixture('widget','en'),{reducedMotion:true});
     await achieve(reduced,completion(30));
-    assert.strictEqual(await reduced.locator('#lc-widget-status').textContent(),EN);
-    assert.strictEqual(await reduced.locator('#lc-celebration-sparks').isVisible(),false);
+    assert.strictEqual(await widgetLabel(reduced).textContent(),EN);
+    assert.strictEqual(await reduced.locator('#lc-widget-celebration-ack .lc-celebration-check').evaluate(n=>getComputedStyle(n,'::after').animationName),'none');
     assert.deepStrictEqual(await counts(reduced),{acks:0,timers:1,active:1});
     await finish(reduced);await noCelebration(reduced);await reduced.close();
-    checks.push('Reduced-motion preference receives the same brief green success text with no animated spark layer and normal bounded restoration');
+    checks.push('Reduced motion uses a static success message that can be dismissed with the same controls');
 
     const deferred=await createSurface(fixture('details'));
     await deferred.locator('#lc-content').evaluate(n=>{n.scrollTop=n.scrollHeight;n.dispatchEvent(new Event('scroll'));});
@@ -244,7 +263,7 @@ module.exports=async function qaCelebration(env){
     assert.strictEqual(await deferred.locator('#lc-content').evaluate(n=>n.scrollTop),deferredScroll,'Do not force-scroll a hidden goal into sight');
     await deferred.locator('#lc-content').evaluate(n=>{n.scrollTop=0;n.dispatchEvent(new Event('scroll'));});
     await advance(deferred,1500);
-    await deferred.waitForFunction(()=>document.getElementById('lc-remaining').textContent.includes('¡Buen trabajo!'));
+    await deferred.waitForFunction(()=>!document.getElementById('lc-goal-celebration-ack').classList.contains('lc-hidden'));
     assert.deepStrictEqual(await counts(deferred),{acks:0,timers:1,active:1});await finish(deferred);await deferred.close();
     const nativePending=await createSurface(fixture(),{nativePending:true});
     await achieve(nativePending,completion(32));await noCelebration(nativePending);
@@ -259,7 +278,7 @@ module.exports=async function qaCelebration(env){
     });
     await nativePending.waitForFunction(()=>window.__nativeSize.width===624);
     await advance(nativePending,1500);
-    await nativePending.waitForFunction(()=>document.getElementById('lc-widget-status').textContent.includes('¡Buen trabajo!'));
+    await nativePending.waitForFunction(()=>!document.getElementById('lc-widget-celebration-ack').classList.contains('lc-hidden'));
     assert.strictEqual(await nativePending.evaluate(()=>window.__lateFinanceEmits),0,'Native texture/bounds verification must start the grace without another finance/model emit');
     assert.deepStrictEqual(await counts(nativePending),{acks:0,timers:1,active:1});await finish(nativePending);await nativePending.close();
     checks.push('A goal out of sight in scrolled details or awaiting the actual native surface keeps its notification pending without forcing scroll or view changes; feedback starts once the goal is genuinely visible');
@@ -274,7 +293,7 @@ module.exports=async function qaCelebration(env){
     assert.strictEqual(await failedAck.evaluate(()=>JSON.parse(window.model.payload).error),null);
     await finish(failedAck);await update(failedAck,{goal_completion:completion(33)});await noCelebration(failedAck);
     assert.deepStrictEqual(await counts(failedAck),{acks:2,timers:1,active:0});await failedAck.close();
-    checks.push('Only after full visible presentation, a failed acknowledgement has one bounded retry at1000ms, never restarts the effect or overwrites finance errors, and a stillpending event cannot replay in the same view');
+    checks.push('Dismissing a visible celebration triggers one retry if acknowledgement fails, preserving finance errors and keeping the dismissed effect quiet');
     const disposed=await createSurface(fixture());await achieve(disposed,completion(40));
     await disposed.evaluate(()=>window.dispatchEvent(new Event('unload')));
     assert.strictEqual((await counts(disposed)).active,0);await noCelebration(disposed);
@@ -295,12 +314,26 @@ module.exports=async function qaCelebration(env){
     for(let i=0;i<3;i++){await update(loading,{message:'Datos de tu cuenta actual'});}
     await advance(loading,1);
     assert.deepStrictEqual(await counts(loading),{acks:0,timers:1,active:1});
-    await advance(loading,2799);assert.strictEqual(await loading.locator('#lc-widget-status').textContent(),ES);
+    await advance(loading,6000);assert.strictEqual(await widgetLabel(loading).textContent(),ES);
     assert.strictEqual(await loading.evaluate(()=>window.__acks.length),0);
-    await advance(loading,1);await noCelebration(loading);
+    await finish(loading);await noCelebration(loading);
     assert.deepStrictEqual(await loading.evaluate(()=>window.__acks),[{id:completion(60).id,account_context:ACCOUNT,presentation_generation:8}]);
     await loading.close();
-    checks.push('Post-battle rewards arriving under a loading lobby remain durable: missing, false or foreign garage visibility cannot start or acknowledge them; a stable visible garage waits1500ms and presents the full2800ms before its sole acknowledgement');
+    checks.push('A result that arrives during loading remains pending until the garage is stable. The celebration waits for user dismissal through multiple pulses');
+
+    const pendingBattle=await createSurface(fixture());
+    await update(pendingBattle,{battle_movement_pending:{id:'battle.77',account_context:ACCOUNT}});
+    await achieve(pendingBattle,completion(67));
+    await advance(pendingBattle,6000);
+    await noCelebration(pendingBattle);
+    assert.strictEqual((await counts(pendingBattle)).acks,0);
+    await update(pendingBattle,{battle_movement_pending:null});
+    await advance(pendingBattle,1500);
+    assert.strictEqual(await widgetLabel(pendingBattle).textContent(),ES);
+    await finish(pendingBattle);
+    assert.strictEqual((await counts(pendingBattle)).acks,1);
+    await pendingBattle.close();
+    checks.push('A pending battle credit sequence keeps the achievement out of the way until the real goal result is ready to be celebrated');
 
     const flapping=await createSurface(fixture());await achieve(flapping,completion(61),false);await advance(flapping,1000);
     await update(flapping,{completion_display:{ready:false,generation:8,account_context:ACCOUNT}});await advance(flapping,5000);
@@ -311,11 +344,11 @@ module.exports=async function qaCelebration(env){
     await advance(flapping,1000);await update(flapping,{completion_display:{ready:false,generation:11,account_context:ACCOUNT}});
     await noCelebration(flapping);assert.deepStrictEqual(await counts(flapping),{acks:0,timers:1,active:0});await advance(flapping,5000);
     await update(flapping,{completion_display:{ready:true,generation:12,account_context:ACCOUNT}});await advance(flapping,1500);
-    assert.deepStrictEqual(await counts(flapping),{acks:0,timers:2,active:1});await advance(flapping,2799);
-    assert.strictEqual(await flapping.evaluate(()=>window.__acks.length),0);await advance(flapping,1);
+    assert.deepStrictEqual(await counts(flapping),{acks:0,timers:2,active:1});await advance(flapping,6000);
+    assert.strictEqual(await flapping.evaluate(()=>window.__acks.length),0);await finish(flapping);
     assert.deepStrictEqual(await flapping.evaluate(()=>window.__acks),[{id:completion(61).id,account_context:ACCOUNT,presentation_generation:12}]);
     await flapping.close();
-    checks.push('Lobby readiness flicker or a new garage generation restarts the stability margin; hiding halfway through the effect leaves it unacknowledged and the next stable garage receives a fresh full duration with its current generation');
+    checks.push('A lobby readiness change or new garage generation restarts the grace period and preserves the outstanding celebration for the next stable view');
 
     const hidden=await createSurface(fixture());
     async function setVisibility(surface,value){await surface.evaluate(value=>{
@@ -371,11 +404,14 @@ module.exports=async function qaCelebration(env){
 
     const timed=await createSurface(fixture(),{realTimers:true});const realStart=Date.now();await achieve(timed,completion(50),false);
     await timed.waitForFunction(()=>document.getElementById('lc-widget').classList.contains('lc-widget-celebrating'),undefined,{timeout:2500});
+    assert(Date.now()-realStart>=1500,'The stable-garage grace must elapse before showing the effect');
+    await timed.waitForTimeout(4300);
+    assert.strictEqual(await timed.locator('.lc-window-celebrating').count(),1);
     assert.strictEqual(await timed.evaluate(()=>window.__acks.length),0);
-    await timed.waitForFunction(()=>!document.getElementById('lc-widget').classList.contains('lc-widget-celebrating'),undefined,{timeout:4000});
-    assert(Date.now()-realStart>=4100,'The real stable grace plus full2800ms display must elapse before acknowledgement');
+    await timed.locator('#lc-widget-progress').click();
+    await noCelebration(timed);
     assert.strictEqual(await timed.locator('#lc-widget-status').textContent(),'Meta alcanzada.');
     assert.deepStrictEqual(await counts(timed),{acks:1,timers:1,active:0});
     await timed.close();
-    checks.push('The real1500ms stable-garage grace followed by the full2800ms effect restores the regular widget and only then acknowledges, without relying on repaint, interaction or another incoming payload');
+    checks.push('With real timers, multiple cycles pass without acknowledgement. Clicking the widget surface dismisses the effect and restores normal progress');
 };

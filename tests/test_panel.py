@@ -280,7 +280,7 @@ class PanelTests(unittest.TestCase):
         model = self.panel.model
         self.assertEqual(len(model.values), model.expected_properties)
         self.assertEqual(len(model.commands), model.expected_commands)
-        self.assertEqual(len(model.commands), 12)
+        self.assertEqual(len(model.commands), 13)
         opening_payload = json.loads(model.values[0])
         self.assertEqual(opening_payload["status"], self.owner.payload["status"])
         self.assertEqual(opening_payload["net_credits"], self.owner.payload["net_credits"])
@@ -334,8 +334,8 @@ class PanelTests(unittest.TestCase):
     def test_explicit_goal_reset_has_its_own_native_command_and_leaves_history_alone(self):
         self.panel.open()
         model = self.panel.model
-        self.assertEqual(model.expected_commands, 12)
-        self.assertEqual(len(model.commands), 12)
+        self.assertEqual(model.expected_commands, 13)
+        self.assertEqual(len(model.commands), 13)
         request = {"value": "1000000", "mode": "balance_growth"}
         model.onResetGoal.notify(request)
         model.onResetGoal.notify()

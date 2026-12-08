@@ -123,6 +123,52 @@ class ServerHistoryRuntimeTests(unittest.TestCase):
             self.assertEqual(read_json(self.collector.config_path), saved)
             self.assertEqual(self.collector.panel_payload()["history_control"]["generation"], 1)
 
+    def reserve_stock(self, stamp):
+        self.collector._message_types[39] = "piggyBankSmashed"
+        message = types.SimpleNamespace(type=39, messageId=42, sentTime=epoch(stamp),
+                                        data={"currencyReserveCredits": 750000})
+        self.collector._on_sys_message(None, message)
+
+    def test_server_rollover_counts_a_confirmed_reserve_payout_in_the_opening_balance(self):
+        with self.native("2026-10-18T12:00:00Z"):
+            self.start()
+        self.balance += 750000
+        with self.native("2026-10-19T12:00:02Z"):
+            self.reserve_stock("2026-10-19T12:00:00Z")
+            for _ in range(2):
+                payload = self.collector.panel_payload()
+                self.assertEqual(payload["goal"]["current"], 750000)
+                self.assertEqual(payload["wallet"]["external_credits"], 750000)
+                self.assertEqual(payload["wallet"]["unclassified"], 0)
+                self.assertEqual(payload["summary"]["battle_count"], 0)
+
+            self.collector.reset_history({"confirm": True})
+            payload = self.collector.panel_payload()
+            self.assertEqual(payload["goal"]["current"], 0)
+            self.assertEqual(payload["rewards"], [])
+            self.assertEqual(payload["history_archive"]["current_day"]["external_credits"], 750000)
+
+    def test_late_reserve_receipt_reconciles_with_saved_opening_balance_once(self):
+        with self.native("2026-10-18T12:00:00Z"):
+            self.start()
+        self.balance += 750000
+        with self.native("2026-10-19T12:00:02Z"):
+            first = self.collector.panel_payload()
+            self.assertEqual(first["goal"]["current"], 0)
+        with self.native("2026-10-19T12:00:03Z"):
+            self.reserve_stock("2026-10-19T12:00:01Z")
+            self.assertEqual(self.collector.panel_payload()["goal"]["current"], 750000)
+            self.reserve_stock("2026-10-19T12:00:01Z")
+            self.assertEqual(self.collector.panel_payload()["wallet"]["external_credits"], 750000)
+
+    def test_server_opening_needs_an_exact_balance_increase_before_adjusting_the_baseline(self):
+        with self.native("2026-10-18T12:00:00Z"):
+            self.start()
+        self.balance += 750001
+        with self.native("2026-10-19T12:00:02Z"):
+            self.reserve_stock("2026-10-19T12:00:00Z")
+            self.assertEqual(self.collector.panel_payload()["goal"]["current"], 0)
+
     def test_native_calendar_is_blocked_until_this_accounts_show_gui_correction(self):
         clock = server_day_clock(epoch("2026-10-19T12:00:00Z"), 36000)
         with patch.object(runtime, "native_server_clock", return_value=clock) as native:

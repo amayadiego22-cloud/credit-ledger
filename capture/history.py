@@ -118,6 +118,18 @@ def get_history_state(config, region, account_id, now_utc=None, server_clock=Non
         state["baseline"] = amount
     state["excluded_battles"] = _identities(saved.get("excluded_battles"))
     state["excluded_receipts"] = _identities(saved.get("excluded_receipts"))
+    if "opening_receipts" in saved:
+        state["opening_receipts"] = _identities(saved["opening_receipts"])
+    window = saved.get("opening_credit_window")
+    if isinstance(window, dict):
+        start, end = _utc(window.get("start")), _utc(window.get("end"))
+        credits = exact_amount(window.get("credits"))
+        goal_generation = exact_amount(window.get("goal_generation"))
+        if (start is not None and end is not None and start <= end and
+                credits is not None and state["baseline"] is not None and
+                0 < credits <= state["baseline"] and goal_generation is not None and
+                goal_generation >= 0):
+            state["opening_credit_window"] = dict(window)
     generation = exact_amount(saved.get("generation"))
     if generation is not None and generation >= 0:
         state["generation"] = generation
@@ -259,7 +271,7 @@ def server_reset_due(config, region, account_id, now_utc, server_clock=None):
 
 def reset_history_config(previous, region, account_id, balance, now_utc,
                          battle_ids, receipt_ids, automatic=False,
-                         server_clock=None, clear_goal=False):
+                         server_clock=None, clear_goal=False, credit_increase=None):
     """Start a new visible period without deleting the underlying records."""
     amount = exact_amount(balance)
     if amount is None or amount < 0:
@@ -278,6 +290,8 @@ def reset_history_config(previous, region, account_id, balance, now_utc,
                  excluded_battles=_identities(battle_ids),
                  excluded_receipts=_identities(receipt_ids),
                  generation=state["generation"] + 1)
+    state.pop("opening_receipts", None)
+    state.pop("opening_credit_window", None)
     if state["mode"] == "server":
         native = _server_cycle(server_clock, now_utc)
         if automatic and native is None:
@@ -310,10 +324,47 @@ def reset_history_config(previous, region, account_id, balance, now_utc,
                       "baseline": amount if target else None, "since_utc": now_utc if target else None,
                       "reset_generation": generation + 1}
         updated["credit_target"] = target
+        if automatic and state["mode"] == "server" and isinstance(credit_increase, dict):
+            start, end = credit_increase.get("start"), credit_increase.get("end")
+            credits = exact_amount(credit_increase.get("credits"))
+            if (_utc(start) is not None and _utc(end) is not None and credits is not None and
+                    start <= end and native["cycle_start_utc"] <= end <= now_utc and 0 < credits <= amount):
+                state["opening_credit_window"] = dict(credit_increase, goal_generation=generation + 1)
     elif not state["preserve_goal"] and isinstance(goal, dict):
         target = exact_amount(goal.get("target"))
         if target is not None and target > 0:
             goal.update(baseline=amount, since_utc=now_utc)
+    return updated
+
+
+def reconcile_opening_credits(previous, region, account_id, receipts, reward_kinds):
+    """Recover credits already in the first synchronized balance of the server day."""
+    state = get_history_state(previous, region, account_id)
+    window, cycle = state.get("opening_credit_window"), state.get("server_cycle")
+    if window is None or cycle is None:
+        return None
+    matches = []
+    for receipt in receipts:
+        stamp = receipt.get("occurred_at")
+        amount = exact_amount(receipt.get("credits"))
+        if (receipt.get("kind") in reward_kinds and not receipt.get("included_in_battle") and
+                not receipt.get("battle_id") and amount is not None and amount > 0 and
+                _utc(stamp) is not None and stamp >= cycle and
+                window["start"] < stamp <= window["end"]):
+            matches.append(receipt)
+    credits = sum(row["credits"] for row in matches)
+    if credits != window["credits"]:
+        return None
+    updated, key = _updated_account(previous, region, account_id)
+    base = state["baseline"]
+    state["baseline"] = base - credits
+    state["opening_receipts"] = sorted(row["id"] for row in matches)
+    state.pop("opening_credit_window")
+    updated["account_history"][key] = state
+    goal = updated.get("account_goals", {}).get(key)
+    if (goal and goal.get("reset_generation") == window["goal_generation"] and
+            goal.get("since_utc") == state["since_utc"] and goal.get("baseline") == base):
+        goal["baseline"] = state["baseline"]
     return updated
 
 
@@ -343,4 +394,7 @@ def record_visible(record, state):
 
 
 def receipt_visible(receipt, state):
+    if isinstance(receipt, dict) and isinstance(state, dict):
+        if receipt.get("id") in state.get("opening_receipts", ()):
+            return True
     return _visible(receipt, state, "id", "excluded_receipts", ("occurred_at",))

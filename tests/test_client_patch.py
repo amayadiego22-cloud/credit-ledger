@@ -1,4 +1,4 @@
-"""Client root detection and historical data across the 2.4.1.1 update."""
+"""Client root detection and historical data across the 2.4.2.1 update."""
 import copy
 from pathlib import Path
 import tempfile
@@ -25,7 +25,7 @@ class ClientPatchTests(unittest.TestCase):
 
     def test_runtime_accepts_updated_game_from_root_and_win64(self):
         with tempfile.TemporaryDirectory() as directory:
-            game = self.game(Path(directory) / "game with spaces", "2.4.1.1")
+            game = self.game(Path(directory) / "game with spaces", "2.4.2.1")
             for current in (game, game / "win64"):
                 with self.subTest(current=str(current)):
                     with patch.object(runtime.os, "getcwd", return_value=str(current)):
@@ -35,7 +35,7 @@ class ClientPatchTests(unittest.TestCase):
     def test_runtime_uses_actual_executable_root_when_working_directory_differs(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            game = self.game(root / "new game", "2.4.1.1")
+            game = self.game(root / "new game", "2.4.2.1")
             old = self.game(root / "old game", "2.4.1.0")
             with patch.object(runtime.os, "getcwd", return_value=str(old)):
                 with patch.object(runtime.sys, "executable", str(game / "win64/WorldOfTanks.exe")):
@@ -43,23 +43,23 @@ class ClientPatchTests(unittest.TestCase):
 
     def test_runtime_rejects_other_patch_versions_without_writing(self):
         with tempfile.TemporaryDirectory() as directory:
-            for version in ("2.4.0.2", "2.4.1.10", "2.4.2.0", "2.5.0.0"):
+            for version in ("2.4.0.2", "2.4.1.10", "2.4.2.2", "2.5.0.0"):
                 game = self.game(Path(directory) / version, version)
                 original = (game / "version.xml").read_bytes()
                 with self.subTest(version=version):
                     with patch.object(runtime.os, "getcwd", return_value=str(game)):
                         with patch.object(runtime.sys, "executable", str(game / "win64/WorldOfTanks.exe")):
-                            with self.assertRaisesRegex(RuntimeError, "2.4.1.1"):
+                            with self.assertRaisesRegex(RuntimeError, r"2\.4\.2\.1"):
                                 runtime._game_directory()
                     self.assertEqual((game / "version.xml").read_bytes(), original)
                     self.assertEqual(list((game / "mods").iterdir()), [])
 
     def test_snapshot_marks_new_client_but_old_economy_remains_readable(self):
-        self.assertEqual(CLIENT_VERSION, "2.4.1.1")
+        self.assertEqual(CLIENT_VERSION, "2.4.2.1")
         raw = fixture()
         snapshot = make_snapshot(raw, "EU")
         snapshot["native_credits"] = derive_credits(raw, lambda _: Reusable())
-        self.assertEqual(snapshot["client_version"], "2.4.1.1")
+        self.assertEqual(snapshot["client_version"], "2.4.2.1")
         old = copy.deepcopy(snapshot)
         old["client_version"] = "2.4.1.0"
         self.assertEqual(normalize_snapshot(old), normalize_snapshot(snapshot))

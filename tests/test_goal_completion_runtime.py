@@ -56,6 +56,11 @@ class GoalCompletionRuntimeTests(unittest.TestCase):
         self.ack(pending)
         self.assertIsNone(self.collector.panel_payload()["goal_completion"])
 
+    def test_matchmaking_shows_widget_but_does_not_start_the_post_battle_count(self):
+        self.lobby_machine.visibleState = harness.CommonQueueState()
+        self.assertTrue(self.collector._garage_view_visible())
+        self.assertFalse(self.collector._completion_display()["ready"])
+
     def start(self, target=1000000):
         self.collector._sync_finance()
         self.collector.save_goal({"value": str(target), "mode": "balance_growth"})
@@ -274,7 +279,7 @@ class GoalCompletionRuntimeTests(unittest.TestCase):
             del space.spaceInited
             self.assertFalse(runtime.Collector._read_completion_stage(self.collector))
 
-    def test_pending_presence_poll_is_bounded_and_cancels_for_minimized_or_closed_view(self):
+    def test_pending_presence_poll_is_bounded_supports_minimized_and_cancels_on_close(self):
         pending = self.complete()
         self.collector.panel.refresh = lambda **kwargs: self.collector.panel_payload()
         count = 0
@@ -289,12 +294,18 @@ class GoalCompletionRuntimeTests(unittest.TestCase):
         self.collector.panel._mode = "minimized"
         self.display_panel = False
         self.collector.panel_payload()
-        self.assertIsNone(self.collector._completion_presence_callback)
-        self.collector.panel._mode = "widget"
-        self.display_panel = True
-        self.collector.panel_payload()
         token = self.collector._completion_presence_callback
         self.assertIsNotNone(token)
         self.collector.close()
         self.assertNotIn(token, self.callbacks)
+
+    def test_presence_poll_republishes_only_on_visibility_change_during_celebration(self):
+        self.complete()
+        self.collector.panel_payload()
+        with patch.object(self.collector.panel, "refresh") as refreshed:
+            self.callbacks.pop(self.collector._completion_presence_callback)()
+            refreshed.assert_not_called()
+            self.display_panel = False
+            self.callbacks.pop(self.collector._completion_presence_callback)()
+            refreshed.assert_called_once_with()
 

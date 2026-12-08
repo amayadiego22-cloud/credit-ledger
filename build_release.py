@@ -7,10 +7,10 @@ import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
-from capture.compatibility import SUPPORTED_REALMS, SUPPORTED_CLIENTS, supported_realm
+from capture.compatibility import CLIENT_VERSION, SUPPORTED_REALMS, SUPPORTED_CLIENTS, supported_realm
 
-VERSION = "0.22.14"
-CLIENT = "2.4.1.1"
+VERSION = "0.22.28"
+CLIENT = CLIENT_VERSION
 PACKAGE = "local.credit_ledger.%s.wotmod" % VERSION
 COMPARED_BATTLE_NET = -113508
 LAYOUT_ID = "R.mods.credit_ledger.views.LedgerView"
@@ -20,6 +20,30 @@ LAYOUT_PATH = "coui://gui/gameface/mods/credit_ledger/LedgerView.html"
 def validation_metadata():
     """Keep the observed accounting check separate from the new UI's status."""
     return {
+        "black_signal": {
+            "native_bonus_type": 111,
+            "native_gui_type": 103,
+            "native_source": "fort_rush_common.fort_rush_constants",
+            "name_es": "Señal negra",
+            "name_en": "Black Signal",
+            "native_icon": "fort_rush/gui/maps/icons/battleTypes/64x64/fort_rush_battle.extend.png",
+            "existing_capture_reports_inspected": 22,
+            "native_reports_ammunition_zero": True,
+            "native_financial_values_not_recalculated": True,
+            "regional_native_contracts_identical_on_2_4_1_1": ["NA", "EU", "ASIA"],
+            "historical_icon_has_fallback": True,
+            "steel_hunter_platoon_bonus_type": 30,
+            "real_client_new_ui_verification_pending": True,
+        },
+        "frontline_per_vehicle": {
+            "source": "PersonalInfo.getVehicleItemsIterator and native economics records",
+            "complete_breakdown_reconciles_with_battle_aggregate": True,
+            "reserve_bonuses_already_in_gross": True,
+            "tank_filters_use_each_vehicle_native_share": True,
+            "legacy_battles_without_detail_not_estimated": True,
+            "in_game_verification_pending": True,
+        },
+        "battle_hud": {"enabled": False, "assets_packaged": False, "live_observers_registered": False},
         "circular_progress_shortcut": {
             "minimized_size_px": [184, 144],
             "circle_size_px": [112, 112],
@@ -96,6 +120,7 @@ def validation_metadata():
         },
         "client_patch_compatibility": {
             "target_client": CLIENT,
+            "native_module_comparison": {"2.4.2.0": ["NA", "ASIA"], "2.4.1.1": ["EU"]},
             "supported_clients": list(SUPPORTED_CLIENTS),
             "native_python_version": "2.7",
             "runtime_requires_exact_client": True,
@@ -145,18 +170,19 @@ def validation_metadata():
         },
         "goal_completion_celebration": {
             "status": "tests_and_browser_checks_client_validation_pending",
-            "duration_ms": 2800,
+            "pulse_interval_ms": 2000,
             "stable_visible_garage_delay_ms": 1500,
-            "completion_acknowledged_after_visible_presentation": True,
+            "completion_acknowledged_by_user_activation": True,
             "interrupted_presentation_remains_pending": True,
             "native_readiness_sources": ["own_Account_showGUI", "LOBBY_space", "IHangarSpace.spaceInited",
                                          "IHangarSpace.isModelLoaded", "Waiting.isVisible", "Window.isHidden"],
             "presentation_generation_rejects_stale_acknowledgements": True,
             "languages": ["es", "en"],
-            "scope": "bounded_widget_or_existing_goal_title_in_details",
+            "scope": ["minimized", "widget", "details"],
             "layout_and_native_window_dimensions_unchanged": False,
             "decorations_do_not_capture_input": True,
-            "finite_transform_opacity_sparks": True,
+            "opacity_only_pulse_on_small_accent": True,
+            "no_recurrent_ui_render_timer": True,
             "acknowledged_achievements_do_not_repeat": True,
             "existing_completed_goal_migrates_silently": True,
             "new_goal_reference_rearms": True,
@@ -166,6 +192,30 @@ def validation_metadata():
             "native_command": "onAcknowledgeGoalCompletion",
             "animation_reference": "https://guide.coherent-labs.com/layout-assets-and-styling/animations/ui-animations/",
             "real_client_check_pending": True,
+        },
+        "post_battle_movement": {
+            "source": "native final battle report",
+            "stages_ms": {"gross": 4000, "pause": 350, "expenses": 3800},
+            "stays_pending_while_native_results_or_rewards_are_open": True,
+            "clear_garage_before_start_or_resume_ms": 1000,
+            "meter_updates_on_rendered_frames": True,
+            "per_frame_updates_limited_to_visible_progress": True,
+            "progress_requires_exact_balance_reconciliation": True,
+            "compact_signed_amount_above_ring": True,
+            "reduced_motion_shows_net_without_counting": True,
+            "real_client_battle_check_pending": True,
+        },
+        "battle_history_calendar": {
+            "groups_by_native_server_day": True,
+            "shows_signed_net_and_pending_days": True,
+            "includes_current_server_day": True,
+            "selects_existing_mode_and_vehicle_breakdown": True,
+        },
+        "resizable_views": {
+            "scope": ["widget", "details"],
+            "corner_handles": 4,
+            "independent_saved_sizes": True,
+            "hover_or_focus_expands_reset_label": True,
         },
         "bilingual_interface": {
             "status": "tests_and_browser_checks_client_validation_pending",
@@ -442,10 +492,10 @@ def write_metadata(path):
     root = ET.Element("root")
     for name, value in (
         ("id", "local.credit_ledger"),
-        ("version", "0.22.14"),
+        ("version", VERSION),
         ("name", "Credit Ledger / Contabilidad de creditos"),
-        ("description", "Contabilidad local de creditos para WoT 2.4.1.1 NA/EU/ASIA: "
-         "ingresos, gastos, historial de partidas y metas de ahorro."),
+        ("description", "Contabilidad local de creditos para WoT %s NA/EU/ASIA: "
+         "ingresos, gastos, historial de partidas y metas de ahorro." % CLIENT),
     ):
         ET.SubElement(root, name).text = value
     ET.ElementTree(root).write(str(path), encoding="utf-8", xml_declaration=True)

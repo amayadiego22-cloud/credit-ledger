@@ -46,9 +46,18 @@ REWARD_KINDS = {
     "rankedQuests": u"Misi\u00f3n de clasificaci\u00f3n",
     "royaleQuests": u"Misi\u00f3n de evento",
     "battlePassReward": u"Recompensa del pase de batalla",
-    "piggyBankSmashed": u"Reserva de cr\u00e9ditos",
+    "piggyBankSmashed": u"Almac\u00e9n de reserva",
     "invoiceReceived": u"Abono / retirada de cr\u00e9ditos",
 }
+
+
+HOLIDAY_REWARD_TITLES = {
+    "holidayAdvent": u"Calendario de Adviento",
+    "holidayGiftTerminal": u"Terminal de regalos",
+    "holidayLootBox": u"Caja navide\u00f1a",
+}
+
+_ADVENT_OPEN = re.compile(r"advent:day:[0-9]+:open\Z")
 
 
 def reward_receipt(message, kind, now, resolve_name=None, invoice_amount=None):
@@ -74,23 +83,37 @@ def reward_receipt(message, kind, now, resolve_name=None, invoice_amount=None):
             if amount is None or amount == 0:
                 continue
             identity = safe_text(text_type(quest_id))
-            name = safe_text(resolve_name(identity)) if resolve_name is not None else ""
-            parts.append({"quest_id": identity, "title": name or u"Misi\u00f3n " + identity,
-                          "credits": amount, "name_resolved": bool(name)})
+            if kind == "tokenQuests" and (_ADVENT_OPEN.match(identity) or
+                                          identity.startswith("advent:progression:")):
+                parts.append({"quest_id": identity, "kind": "holidayAdvent",
+                              "title": HOLIDAY_REWARD_TITLES["holidayAdvent"],
+                              "credits": amount, "name_resolved": True})
+            else:
+                name = safe_text(resolve_name(identity)) if resolve_name is not None else ""
+                parts.append({"quest_id": identity, "title": name or u"Misi\u00f3n " + identity,
+                              "credits": amount, "name_resolved": bool(name)})
     amount = sum(part["credits"] for part in parts) if parts else None
     if kind == "invoiceReceived":
         # Adapter checks INVOICE_ASSET.CREDITS/DATA before supplying this delta.
         amount = exact_amount(invoice_amount)
+    elif kind == "piggyBankSmashed":
+        amount = exact_amount(data.get("currencyReserveCredits", data.get("credits")))
+        if amount is None or amount <= 0:
+            return None
     elif kind != "battleResults" and amount is None:
         amount = exact_amount(data.get("credits"))
     if kind == "battleResults" and not parts:
         return None
     if amount is None or amount == 0:
         return None
-    return {"id": kind + ":" + text_type(message_id), "kind": kind,
+    receipt_kind = kind
+    title = REWARD_KINDS.get(kind, u"Misiones de la partida")
+    if kind == "tokenQuests" and parts and all(part.get("kind") == "holidayAdvent" for part in parts):
+        receipt_kind, title = "holidayAdvent", HOLIDAY_REWARD_TITLES["holidayAdvent"]
+    return {"id": kind + ":" + text_type(message_id), "kind": receipt_kind,
             "occurred_at": message_time(message, now), "battle_id": battle_id,
             "credits": amount, "included_in_battle": kind == "battleResults",
-            "title": REWARD_KINDS.get(kind, u"Misiones de la partida"), "parts": parts}
+            "title": title, "parts": parts}
 
 
 class WalletBook(object):
@@ -119,9 +142,20 @@ class WalletBook(object):
             account["baseline"] = balance
             account["started_at"] = now
         if changed:
+            account["previous_balance"] = account["balance"]
+            account["previous_observed_at"] = account["observed_at"]
             account["balance"] = balance
             account["observed_at"] = now
         return changed
+
+    def credit_increase(self, region, account_id):
+        account = self._account(region, account_id)
+        before = exact_amount(account.get("previous_balance"))
+        after = exact_amount(account.get("balance"))
+        if before is not None and after is not None and 0 <= before < after:
+            return {"start": account.get("previous_observed_at"),
+                    "end": account.get("observed_at"), "credits": after - before}
+        return None
 
     def upsert_receipt(self, region, account_id, receipt):
         account = self._account(region, account_id)
@@ -157,10 +191,12 @@ class WalletBook(object):
                        for p in r.get("parts", []))
         external = 0
         for receipt in receipts:
+            if receipt.get("included_in_battle"):
+                continue
             if period is not None:
                 if not receipt_visible(receipt, period):
                     continue
-            if receipt["occurred_at"] < cutoff or receipt.get("included_in_battle"):
+            elif receipt["occurred_at"] < cutoff:
                 continue
             parts = receipt.get("parts", [])
             if parts:

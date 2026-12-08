@@ -78,17 +78,21 @@ _MODE_EN = {
     7: u"Team Battle", 9: u"Special Game Mode", 13: u"Global Map",
     14: u"Tournament Battle", 15: u"Clan Tournament", 18: u"Domination",
     19: u"Steel Hunt", 20: u"Skirmish", 21: u"Advance", 22: u"Ranked Battle",
-    24: u"Grand Battle", 27: u"Frontline", 29: u"Steel Hunter", 37: u"Recon Mission",
+    24: u"Grand Battle", 27: u"Frontline", 29: u"Steel Hunter",
+    30: u"Steel Hunter · Platoon", 37: u"Recon Mission",
     38: u"Topography", 43: u"Onslaught", 44: u"Warm-Up", 49: u"Onslaught Light",
     101: u"Dark Tower · Normal", 102: u"Dark Tower · Hard", 103: u"Dark Tower · Nightmare",
+    111: u"Black Signal",
 }
 _REWARD_EN = {
     "tokenQuests": u"Mission / reward", "potapovQuestBonus": u"Campaign mission",
     "personalMission3Quest": u"Campaign mission", "personalMission4Quest": u"Campaign mission",
     "hangarQuests": u"Additional mission", "rankedQuests": u"Ranked mission",
     "royaleQuests": u"Event mission", "battlePassReward": u"Battle Pass reward",
-    "piggyBankSmashed": u"Credit Reserve", "invoiceReceived": u"Credit deposit / withdrawal",
+    "piggyBankSmashed": u"Reserve Stock payout", "invoiceReceived": u"Credit deposit / withdrawal",
     "battleResults": u"Battle missions",
+    "holidayAdvent": u"Advent Calendar", "holidayGiftTerminal": u"Gift Terminal",
+    "holidayLootBox": u"Holiday Box",
 }
 
 
@@ -109,7 +113,9 @@ def _vehicle_name(vehicle):
 
 
 def _reward_title(item):
-    if "quest_id" in item:
+    if item.get("kind") in _REWARD_EN:
+        item["title"] = _REWARD_EN[item["kind"]]
+    elif "quest_id" in item:
         if not item.get("name_resolved"):
             item["title"] = u"Mission " + str(item["quest_id"])
         elif isinstance(item.get("title"), string_types):
@@ -118,8 +124,6 @@ def _reward_title(item):
             match = re.match(u"^Crisol: (.*) \\| Misión (.*)$", item["title"])
             if match:
                 item["title"] = u"Crucible: %s | Mission %s" % match.groups()
-    elif item.get("kind") in _REWARD_EN:
-        item["title"] = _REWARD_EN[item["kind"]]
     elif item.get("kind") == "battlePassVoucher" and isinstance(item.get("title"), string_types):
         prefix = u"Raspado de cupón del Pase de batalla"
         if item["title"].startswith(prefix):
@@ -166,7 +170,7 @@ def localize_payload(payload, config):
                     node[key] = time_label(node.get(source), language=selected)
             if "time_label" in node:
                 node["time_label"] = time_label(node.get("occurred_at"), compact=True, language=selected)
-            if parent == "days" and node.get("key"):
+            if parent in ("days", "current_day") and node.get("key"):
                 node["label"] = time_label(node["key"], language=selected).split(" ", 3)[0:3]
                 node["label"] = u" ".join(node["label"])
             if parent == "selection" and "day_key" in node and node.get("label"):

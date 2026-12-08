@@ -22,7 +22,7 @@ namespace CreditLedgerSetup
         {
             var form = new SetupForm(); form.Show(); Application.DoEvents();
             var games = Field<ComboBox>(form, "games"); games.Items.Clear();
-            games.Items.Add(new GameInstall { Root = @"D:\Juegos\World_of_Tanks_NA", Realm = "NA", Version = "2.4.1.1" });
+            games.Items.Add(new GameInstall { Root = @"D:\Juegos\World_of_Tanks_NA", Realm = "NA", Version = "2.4.2.0" });
             games.SelectedIndex = 0;
             return form;
         }
@@ -164,15 +164,19 @@ namespace CreditLedgerSetup
                         Assert(Field<Button>(f,"install").Text == "Finalizar" && Field<ProgressBar>(f,"progress").Value == 100, "language preserves success");
                     }
                 });
-                Test("changing game clears a previous removal retry", () => {
+                Test("selecting Steam or Game Center sets the installation folder and clears a previous removal retry", () => {
                     using (var f = Ready()) {
                         Set(f,"removingOperation",true);
                         Call(f,"Finished",null,new RunWorkerCompletedEventArgs(null,new SetupError("changed_files"),false));
                         var games = Field<ComboBox>(f,"games");
-                        games.Items.Add(new GameInstall { Root = @"D:\Juegos\World_of_Tanks_EU", Realm = "EU", Version = "2.4.1.1" });
+                        string steamRoot = @"D:\SteamLibrary\steamapps\common\World of Tanks\na";
+                        games.Items.Add(new GameInstall { Root = steamRoot, Realm = "NA", Version = "2.4.2.0", IsSteam = true });
                         games.SelectedIndex = 1;
+                        Assert(games.Text.Contains("(Steam)") && Field<Label>(f,"folder").Text == steamRoot, "Steam root selected");
                         Assert(!Field<bool>(f,"failed") && !Field<bool>(f,"removingOperation"), "no removal inherited by another game");
                         Assert(Field<Button>(f,"install").Text == "Instalar / Actualizar", "new selection is ready to install");
+                        games.SelectedIndex = 0;
+                        Assert(games.Text.Contains("(Wargaming Game Center)") && Field<Label>(f,"folder").Text == @"D:\Juegos\World_of_Tanks_NA", "Game Center root selected");
                     }
                 });
                 Test("cancelled worker is retryable, not successful", () => {

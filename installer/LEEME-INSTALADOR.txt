@@ -1,15 +1,17 @@
-CREDIT LEDGER / CONTABILIDAD DE CRÉDITOS — INSTALADOR 0.22.14
+CREDIT LEDGER / CONTABILIDAD DE CRÉDITOS — INSTALADOR 0.22.28
 
 Windows 10 / 11. World of Tanks PC de Wargaming, NA / EU / ASIA.
-Compatible con los clientes 2.4.1.0 y 2.4.1.1.
+Compatible con los clientes 2.4.1.0, 2.4.1.1, 2.4.2.0 y 2.4.2.1. Detecta instalaciones de Steam.
 
 INSTALAR
 1. Cierra World of Tanks por completo.
-2. Abre CreditLedger-Setup-0.22.14.exe.
+2. Abre CreditLedger-Setup-0.22.28.exe.
 3. Elige tu instalación en la lista y revisa la carpeta que aparece debajo.
+   Si tienes Steam y Wargaming Game Center, verás una opción para cada uno.
    Si no aparece, pulsa «Elegir carpeta…» y selecciona la carpeta principal
-   de WoT, donde está version.xml. En Game Center puedes encontrarla en
-   Ajustes del juego → Mostrar en carpeta.
+   de WoT, donde está version.xml. En Steam, haz clic derecho en World of Tanks
+   y elige Administrar → Ver archivos locales. Puedes seleccionar esa carpeta.
+   En Game Center, usa Ajustes del juego → Mostrar en carpeta.
 4. Pulsa «Instalar / Actualizar». La barra muestra el porcentaje y las etapas
    de la instalación. Espera hasta el 100 % y «¡Instalación completada!».
 5. Pulsa «Finalizar» para cerrar el instalador. Ya puedes abrir el juego;
@@ -68,8 +70,8 @@ La primera meta de una cuenta nueva es 100.000 créditos. Tus metas guardadas se
 Todo el círculo se resalta al pasar el ratón y se puede pulsar para abrir el resumen.
 Usa el botón «Mover» para cambiarlo de posición.
 
-Edición estable 0.22.14, sin etiqueta beta.
-Descomprime el ZIP y abre CreditLedger-Setup-0.22.14.exe.
+Edición estable 0.22.28, sin etiqueta beta.
+Descomprime el ZIP y abre CreditLedger-Setup-0.22.28.exe.
 
 NUEVA META INICIAL
 Cada cuenta y nuevo período de historial comienzan con una meta editable de 100.000 créditos desde el saldo actual. Escribir 0 la desactiva durante esa jornada.

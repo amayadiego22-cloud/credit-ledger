@@ -1594,12 +1594,12 @@ function installQaArt(nativePreviewArt){
                     rowsValid:rows.every(row=>row.flex&&row.noMixedText&&row.fit&&row.sameLine),
                     amountOrder:allowWrap||(current.right<=separator.left+1&&separator.right<=target.left+1&&Math.abs(current.top-target.top)<=1),
                     percentSeparate:box(progress).left>=percent.right-1,
-                    statusBelow:status.top>=box(progress).bottom-1,
-                    meterBelow:meter.top>=status.bottom-1,
-                    footerBelow:footer.top>=chart.bottom-1,debugRows:rows};
+                    meterBelow:meter.top>=box(progress).bottom-1,
+                    statusBelow:status.top>=chart.bottom-1,
+                    footerBelow:footer.top>=status.bottom-1,debugRows:rows};
             },allowWrappedProgress);
             const debugRows=result.debugRows;delete result.debugRows;
-            assert.deepStrictEqual(result,{partClasses:['amount','text','amount','text'],rowsValid:true,amountOrder:true,percentSeparate:true,statusBelow:true,meterBelow:true,footerBelow:true},'Gameface-style row geometry: '+JSON.stringify(debugRows));
+            assert.deepStrictEqual(result,{partClasses:['amount','text','amount','text'],rowsValid:true,amountOrder:true,percentSeparate:true,meterBelow:true,statusBelow:true,footerBelow:true},'Gameface-style row geometry: '+JSON.stringify(debugRows));
         }
         await assertWidgetContentsFit();
         await assertWidgetRowsAligned();
@@ -1793,6 +1793,7 @@ function installQaArt(nativePreviewArt){
         draggedWidget=await widgetPage.locator('#lc-window').boundingBox();
         assert(draggedWidget.x>=0&&draggedWidget.y>=0);
         await widgetPage.setViewportSize({width:400,height:720});
+        await widgetPage.waitForFunction(()=>{const r=document.getElementById('lc-window').getBoundingClientRect();return r.width===368&&r.height===232;});
         const narrowWidget=await widgetPage.locator('#lc-window').boundingBox();
         assert.deepStrictEqual([narrowWidget.width,narrowWidget.height],[368,232]);
         await assertWidgetContentsFit();
@@ -2228,6 +2229,9 @@ function installQaArt(nativePreviewArt){
             checks.push('A genuinely unknown native bonus999 stays unidentified with no borrowed tournament icon even when gui_type is14; correcting tournament labels changes no stored battle money, wallet, balance, goal or history');
             await tournamentPage.close();
         }
+        await require('./verify-frontline.cjs')({context,gamefaceHtml,nativeBootstrap,installQaArt,checks,errors,
+            example,chooseVehicle,vehicleResponse,assertSignColor});
+        await require('./verify-black-signal.cjs')({context,gamefaceHtml,nativeBootstrap,installQaArt,checks,errors,example,chooseFilter});
         await require('./verify-bilingual.cjs')({context,gamefaceHtml,nativeBootstrap,installQaArt,checks,errors,
             example,vehiclePayload,xmGroup,pzGroup,modeXmGroup,archiveModes,archivePayload,skirmishRow,modeIcons,
             chooseVehicle,chooseFilter,vehicleResponse,assertSignColor});

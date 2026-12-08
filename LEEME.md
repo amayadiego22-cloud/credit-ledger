@@ -1,6 +1,38 @@
-# Contabilidad de créditos — 0.22.14
+# Contabilidad de créditos — 0.22.28
 
-La versión **0.22.14** amplía la visibilidad durante la búsqueda a las colas nativas de los otros modos: eventos Halloween/Torre Oscura y Last Stand, Topografía y torneos de Cazador de Acero, además de la cola común usada por Aleatorias y Asedio y la de Fortalezas. Reconoce sus clases y variantes sin cargar modos inactivos. Conserva la posición, el estado del widget y la meta al cancelar. Se oculta al entrar a batalla y en las demás páginas del garaje. La comprobación visual en cada modo disponible está pendiente.
+La versión **0.22.28** muestra el conteo de la batalla en el círculo, el widget abierto y el encabezado de «Ver detalles», incluso al revisar el historial. Actualiza los números y el medidor a ritmos distintos para reducir el trabajo de la interfaz.
+
+La versión **0.22.27** anima el resultado de la batalla aunque el saldo reciba otros abonos al mismo tiempo. Los importes de ingresos y gastos avanzan mientras se muestra el conteo en el garaje.
+
+La version **0.22.26** espera tres segundos con el garaje visible antes de animar los creditos. Si se abre otra pantalla, reanuda el conteo al regresar al garaje.
+
+La versión **0.22.25** registra los créditos del Almacén de reserva, el Calendario de Adviento, el Terminal de regalos y las cajas navideñas. La meta sigue el saldo real y el calendario suma los abonos identificados al total del día.
+
+La versión **0.22.24** conserva el avance anterior al volver de batalla mientras WoT muestra los resultados, las recompensas u otras ventanas que cubren el widget. El conteo empieza tras un segundo con el garaje despejado. Si se abre otra ventana durante el conteo, se pausa y continúa cuando puedas volver a verlo.
+
+La felicitación usa un destello pequeño en el aro o en el icono verde. Se repite cada dos segundos hasta que pulses el aviso.
+
+En **Historial por día**, el calendario muestra el resultado neto de las batallas por jornada del servidor. Pulsa una fecha con partidas para ver su desglose por modo o vehículo, incluido el día actual.
+
+La versión **0.22.23** actualiza la parte superior del widget y de «Ver detalles» con el diseño de la presentación. La barra y el aro se mueven por fotograma, con una pausa breve entre los ingresos y los gastos.
+
+La versión **0.22.22** anima los créditos de la batalla al volver al garaje. Al completar la meta, el destello verde se repite cada dos segundos hasta que pulses el widget. Puedes ajustar por separado el tamaño del widget y de la vista de detalles desde cualquiera de sus cuatro esquinas.
+
+La versión **0.22.21** corrige el error de arranque «compression not supported» en **World of Tanks 2.4.2.1**. El archivo .wotmod se guarda sin compresión y el instalador reconoce las bibliotecas de Steam y la carpeta regional del juego.
+
+La versión **0.22.20** añadió soporte para **World of Tanks 2.4.2.1** en el código. Una compilación se distribuyó localmente con compresión incompatible; usa 0.22.21 o posterior.
+
+La versión **0.22.19** añade compatibilidad con **World of Tanks 2.4.2.0**. Los registros existentes se siguen leyendo con su versión de origen. La comprobación dentro del juego en 2.4.2.0 queda pendiente.
+
+La versión **0.22.18** reconoce **Señal negra** con su nombre en español/inglés y el icono nativo del evento en los filtros, el detalle de las partidas y el historial por día. Usa el identificador nativo de batalla 111; no lo confunde con Torre oscura aunque compartan un número en otra enumeración del cliente. También identifica **Cazador de acero · Pelotón** (código nativo 30).
+
+Los registros de estos modos que ya estaban guardados reciben la nueva identificación al mostrarse. Sus importes no se reescriben. En Señal negra, el gasto de munición a cero se toma del informe nativo; no se resta el precio de cada disparo. Cuando el juego aporta un reparto por tanque completo, se conserva su desglose y sus filtros sin duplicar el total de la partida. La actualización mantiene únicamente la interfaz del garaje, sin widget en batalla.
+
+La versión **0.22.17** retira por completo el widget y los observadores de gastos durante la batalla. Conserva el widget del garaje, su visibilidad durante la búsqueda, las metas, el historial y el desglose final por tanque de Línea del frente. Los ingresos, reparaciones, consumibles y reservas se consultan después de la partida con los importes del informe nativo.
+
+La versión **0.22.15** añade el resultado final por tanque en Línea del frente: ingresos, reparaciones, munición, consumibles, reservas y ganancia o pérdida. Los importes proceden del resultado nativo y deben coincidir con el total de la partida. Los filtros por tanque y el historial por día usan cada cuota sin duplicarla. Las partidas antiguas sin ese detalle muestran que no está disponible.
+
+La versión **0.22.14** amplió la visibilidad durante la búsqueda a las colas nativas de los otros modos: eventos Halloween/Torre Oscura y Last Stand, Topografía y torneos de Cazador de Acero, además de la cola común usada por Aleatorias y Asedio y la de Fortalezas. Reconoce sus clases y variantes sin cargar modos inactivos. Conserva la posición, el estado del widget y la meta al cancelar. El widget del garaje se oculta al entrar a batalla y en las demás páginas del garaje.
 
 La versión **0.22.13** inicia una meta editable de **100.000 créditos adicionales** desde el saldo sincronizado, tanto en una cuenta nueva como al reiniciar el historial o comenzar otra jornada del servidor. Las metas positivas guardadas y su avance se conservan. Corrige los ceros vacíos que dejaron reinicios anteriores; escribir 0 expresamente sigue desactivando la meta durante esa jornada. La búsqueda de partida conserva la visibilidad del widget. La comprobación visual de esta corrección en el juego está pendiente.
 
@@ -12,22 +44,21 @@ La versión 0.22.11 incorpora el círculo aprobado: aro verde más grueso, porce
 
 La versión 0.22.8 unifica el mod y el instalador con una cuadrícula de 8 píxeles: espacios de 8, 16, 24 y 32 px, tarjetas alineadas, controles más cómodos y un widget más despejado. Conserva las metas, el historial y los cálculos. Pasaron 432 pruebas de Python, 117 comprobaciones de la interfaz y 32 del instalador. La comprobación posterior del círculo de 0.22.11 está confirmada por el usuario; las confirmaciones conectadas que se describen a continuación corresponden a versiones anteriores.
 
-Para **World of Tanks PC de Wargaming: América (NA), Europa (EU) y Asia (ASIA), clientes 2.4.1.0 y 2.4.1.1**.
+Para **World of Tanks PC de Wargaming en América (NA), Europa (EU) y Asia (ASIA)**. El instalador admite los clientes **2.4.2.1, 2.4.2.0, 2.4.1.1 y 2.4.1.0**, incluidas instalaciones de Steam.
 
-Esta entrega corrige la visibilidad: el widget y los detalles aparecen únicamente en la vista del garaje. Se ocultan al abrir el árbol tecnológico, la hoja de servicio u otra pantalla y regresan automáticamente al volver al garaje. Conserva los clientes **2.4.1.0 y 2.4.1.1** de NA, EU y ASIA. Pasaron 432 pruebas; siete contratos nativos de navegación son idénticos en las instalaciones 2.4.1.1 de las tres regiones. Las pruebas reales anteriores de contabilidad fueron en NA, EU y ASIA con 2.4.1.0; el jugador ya confirmó esta corrección en 2.4.1.1 al entrar al árbol tecnológico, la hoja de servicio y regresar al garaje. Esta confirmación no representa nuevas pruebas conectadas de las tres regiones. Lesta/Mir Tankov y Blitz no están cubiertos.
+Las comprobaciones previas de contabilidad en partida se hicieron con 2.4.1.0 en NA, EU y ASIA. La comprobación de visibilidad en el árbol tecnológico, la hoja de servicio y al regresar al garaje se hizo con 2.4.1.1.
 
 El mod registra ingresos, gastos y resultados después de gastos de tus partidas, con un widget permanente en el garaje y un panel **Ver detalles**. Usa los resultados financieros nativos y el saldo sincronizado de tu cuenta. No modifica los créditos reales.
 
-## Cambios de esta entrega
+## Funciones del mod
 
 - Solo se muestra en el garaje real, incluidas sus variantes de modo. La navegación nativa oculta la ventana de inmediato y la restaura al regresar, conservando el modo minimizado y las posiciones guardadas. La contabilidad sigue activa mientras consultas otras pantallas; no reinicia la meta ni el historial.
-- Paquete para **WoT 2.4.1.1** con compatibilidad para **2.4.1.0**. El ZIP incluye el mismo archivo en las dos carpetas; el juego solo carga su versión activa.
 - Compatibilidad regional para **NA, EU y ASIA**. El historial y las capturas se mantienen separados por región y cuenta; el reinicio diario usa el calendario nativo del servidor conectado.
 - **Historial por día** tiene un control dorado **[+] / [−]**: **+** abre el historial y **−** lo recoge. Se puede pulsar el símbolo o toda la cabecera, también con teclado. El estado y las ayudas se adaptan a español o inglés.
 - Iconos de modo más grandes: 40 px en los filtros y el detalle, y 24 px en las filas de partidas. Se conserva la lista de hasta cinco partidas con rueda y barra, tanto en el periodo actual como en el historial por día.
 - El modo nativo 14 se muestra como **Batalla de torneo**, y el 15 como **Torneo de clanes**, con el emblema de batalla especial del cliente. Los nombres aparecen en español e inglés en los filtros, las partidas y el historial por día, también para partidas guardadas antes de esta corrección. Sus importes e identificadores se conservan.
-- La felicitación espera a que el garaje, el vehículo y el widget estén visibles y terminen de cargar. Después de 1,5 segundos estables, muestra la celebración completa durante 2,8 segundos. Si se interrumpe la carga o se oculta la vista, queda pendiente para mostrarse de nuevo al estar lista.
-- Al completar una meta aparece durante unos **tres segundos** un mensaje verde de felicitación con pequeñas chispas dentro del widget. Después vuelve a su aspecto normal.
+- El widget anima los ingresos en verde y los gastos en rojo antes de mostrar el resultado neto. En el círculo, las cifras aparecen arriba del aro para dejar libre el porcentaje.
+- Al completar una meta, la felicitación aparece en la vista activa y el destello verde se repite cada dos segundos hasta que pulses el widget.
 - Si tienes los detalles abiertos, el aviso aparece en la zona de la meta. La celebración conserva el tamaño de la ventana y permite seguir usando sus controles y el garaje.
 - Un logro ya mostrado no se repite al actualizar, cambiar de idioma o volver al garaje. Una meta nueva vuelve a habilitarlo; una cantidad mayor puede producir otra celebración al alcanzarla.
 - Interfaz en **español e inglés**, con español por defecto. El selector junto a **Volver al widget** cambia el idioma al instante y guarda la elección, sin reiniciar el juego.
@@ -54,7 +85,11 @@ La meta expresa créditos **adicionales** que quieres ganar desde el saldo al ac
 
 El widget aparece al volver al garaje. El círculo de su esquina lo minimiza a un aro con el porcentaje de la meta. Pulsa cualquier parte del círculo para volver al resumen y usa el botón «Mover», visible al pasar el ratón, para cambiar su posición. El resumen amplio se mueve por su cabecera y permite usar el garaje fuera de su superficie. No aparece durante la batalla. Las tres vistas conservan sus posiciones y los borradores durante actualizaciones normales.
 
-Al alcanzar una meta nueva, el texto **«¡Meta alcanzada! ¡Buen trabajo!»** se muestra durante 2,8 segundos con un efecto pequeño y localizado. Empieza después de 1,5 segundos de garaje y widget visibles, con el vehículo cargado y sin la espera de carga del juego. Solo se confirma como mostrado al terminar: si la ventana se oculta o vuelves a una batalla antes de acabar, se conserva pendiente. Las cifras y el saldo siguen siendo los reales. El efecto termina solo y no ocupa toda la pantalla. Si el widget está minimizado, espera hasta que muestres una vista; no la abre por ti. Las metas que ya estaban completas al instalar esta función se reconocen sin reproducir una celebración antigua. Cuando el entorno informa de una preferencia de movimiento reducido, se conserva el mensaje estático.
+Al volver de una batalla, el widget usa el informe final del juego para mostrar los ingresos, los gastos y el resultado neto. El avance acompaña el conteo cuando esos movimientos coinciden con el cambio de saldo. Si hubo otros movimientos en la cuenta, el widget muestra el resultado de la batalla y el avance real de la meta.
+
+Al alcanzar una meta nueva, el mensaje **«¡Meta alcanzada! ¡Buen trabajo!»** y el destello verde aparecen en el círculo, el widget o los detalles. El aviso espera a que el garaje esté listo y se repite cada dos segundos hasta que pulses la vista. Con movimiento reducido, el mensaje se queda estático.
+
+Arrastra cualquier esquina del widget abierto o de los detalles para cambiar su tamaño. Al pasar el cursor sobre el icono de restablecer, aparece el texto **«Restablecer tamaño»**.
 
 ## Reinicios y días anteriores
 
@@ -78,28 +113,18 @@ El resultado **−113.508 créditos** de una partida fue comparado y confirmado 
 
 ## Instalación y actualización
 
-Cierra el juego, extrae el ZIP en una carpeta aparte y abre `CreditLedger-Setup-0.22.14.exe`. El instalador detecta la versión activa, instala una sola copia y retira Credit Ledger de las carpetas de clientes anteriores; elimina esas carpetas solo si quedan vacías. Conserva los demás archivos y tus datos.
+Cierra el juego, extrae el ZIP en una carpeta aparte y abre `CreditLedger-Setup-0.22.28.exe`. El instalador detecta la versión activa, instala una sola copia y retira Credit Ledger de las carpetas de clientes anteriores. Elimina esas carpetas solo si quedan vacías. Conserva los demás archivos y tus datos.
 
-Para instalar manualmente, copia únicamente el paquete de la versión que usa tu juego a la ruta correspondiente:
+Para instalar manualmente en **WoT 2.4.2.1**, copia el paquete del ZIP a esta ruta.
 
 ```text
-<CARPETA_DEL_JUEGO>\mods\2.4.1.1\local.credit_ledger.wotmod
-<CARPETA_DEL_JUEGO>\mods\2.4.1.0\local.credit_ledger.wotmod
+<CARPETA_DEL_JUEGO>\mods\2.4.2.1\local.credit_ledger.wotmod
 ```
 
-La misma descarga sirve para NA, EU y ASIA con los clientes 2.4.1.0 y 2.4.1.1. El ZIP ofrece ambos paquetes compatibles; el instalador utiliza solo la versión activa. La limpieza automática de versiones anteriores la realiza el `.exe`. Los datos locales se guardan bajo `mods\configs\credit_ledger`; las capturas se separan en `captures\<REGION>\<cuenta>`. Conserva un único paquete del mod dentro de la carpeta de versión activa. Los datos y otros mods se conservan.
+Si tu cliente aún usa **2.4.1.0**, **2.4.1.1** o **2.4.2.0**, usa el instalador incluido. Conserva un único paquete del mod en la carpeta correspondiente a la versión activa. Los datos locales se guardan en `mods\configs\credit_ledger` y las capturas en `captures\<REGION>\<cuenta>`.
 
 El paquete público se actualiza descargando nuevas versiones de su ficha del portal oficial. No incluye cuentas, historiales ajenos, servicios, tareas programadas ni actualizador externo. Para desinstalarlo, elimina solo el archivo `.wotmod` con el juego cerrado; los datos locales se conservan. El paquete usa referencias a recursos locales del cliente y no incluye arte extraído del juego.
 
 En el entorno de desarrollo original existe un actualizador local independiente, que comprueba el cierre del juego y verifica SHA-256 antes de instalar. Ese ayudante y sus rutas locales no forman parte de la descarga pública.
 
-## Desarrollo y verificación
-
-El código es original, compatible con el Python 2.7 del cliente instalado. El constructor compila con esa DLL en un proceso separado; no la distribuye ni incluye código descompilado del juego.
-
-```console
-python -m unittest discover -s tests -v
-python build_release.py --game-root C:\Games\World_of_Tanks_NA --output RUTA_DE_SALIDA
-```
-
-Las pruebas automatizadas de lógica, captura e interfaz se complementan con casos regionales de NA, EU y ASIA. Incluyen contabilidad, consultas nativas, respuestas desfasadas, reinicios por cuenta, archivo por jornada, filtros combinados y diseño Gameface. Esta entrega comprueba además el regreso de batalla con garaje y vehículo en carga, la espera de visibilidad estable, la duración completa sin nuevos cambios de saldo, las interrupciones y la confirmación al terminar, además de minimizar, movimiento reducido, cambio de idioma y reinicio de metas. Los informes de compilación e instalación distinguen estas pruebas de las comprobaciones aún pendientes dentro del cliente real.
+[Guía para compilar y probar](docs/BUILD.md)

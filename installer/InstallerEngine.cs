@@ -22,20 +22,26 @@ namespace CreditLedgerSetup
     public sealed class GameInstall
     {
         public string Root, Realm, Version;
+        public bool IsSteam;
         public string ModDirectory { get { return Path.Combine(Root, "mods", Version); } }
-        public override string ToString() { return "World of Tanks " + Realm + "  ·  " + Version; }
+        public override string ToString()
+        {
+            string launcher = IsSteam ? "Steam" : "Wargaming Game Center";
+            return "World of Tanks " + Realm + " (" + launcher + ")  ·  " + Version;
+        }
     }
     public sealed class InstallResult
     {
         public string Target, Backup;
         public int PreviousFiles;
     }
-    public sealed class InstallerEngine
+    public sealed partial class InstallerEngine
     {
         public const string ModId = "local.credit_ledger";
         public const string FileName = ModId + ".wotmod";
-        public const string Release = "0.22.14";
-        public const string PayloadHash = "2a3659b911679edc54aa59336c9761f7a9a5ac825d435464e9f01bd9a2c8bc17";
+        public const string Release = "0.22.28";
+        internal const string SupportedClientsLabel = "2.4.1.0 / 2.4.1.1 / 2.4.2.0 / 2.4.2.1";
+        static readonly string[] SupportedClients = SupportedClientsLabel.Split(new[] { " / " }, StringSplitOptions.None);
         internal Func<bool> IsRunning = GameRunning;
         internal Action<string> BeforeCommit = null;
         readonly string backupRoot;
@@ -89,7 +95,7 @@ namespace CreditLedgerSetup
                 if (!new[] { "NA", "EU", "ASIA" }.Contains(realm) || Value(info, "/protocol/game/id") != "WOT." + realm + ".PRODUCTION")
                     throw new SetupError("unsupported_realm");
                 Match match = Regex.Match(Value(version, "/version.xml/version"), @"^v\.(\d+\.\d+\.\d+\.\d+)(?:\s|$)");
-                if (!match.Success || !new[] { "2.4.1.0", "2.4.1.1" }.Contains(match.Groups[1].Value))
+                if (!match.Success || !SupportedClients.Contains(match.Groups[1].Value))
                     throw new SetupError("unsupported_version");
                 string client = match.Groups[1].Value;
                 var paths = ReadXml(Path.Combine(root, "paths.xml"));
@@ -100,7 +106,11 @@ namespace CreditLedgerSetup
                     if (relative == "./mods/" + client || relative == "mods/" + client) active = true;
                 }
                 if (!active) throw new SetupError("paths_mismatch");
-                var game = new GameInstall { Root = root, Realm = realm, Version = client };
+                var game = new GameInstall
+                {
+                    Root = root, Realm = realm, Version = client,
+                    IsSteam = String.Equals(Value(info, "/protocol/@wgc_publisher_id"), "steam", StringComparison.OrdinalIgnoreCase)
+                };
                 SafePath(game.ModDirectory);
                 return game;
             }
@@ -108,6 +118,32 @@ namespace CreditLedgerSetup
             catch (IOException) { throw new SetupError("not_game"); }
             catch (XmlException) { throw new SetupError("not_game"); }
             catch (UnauthorizedAccessException) { throw new SetupError("not_game"); }
+        }
+        internal static IEnumerable<string> SteamClientRoots(string packageRoot)
+        {
+            // Steam's InstallLocation points at the package, above the regional client.
+            foreach (string region in new[] { "na", "eu", "asia" })
+                yield return Path.Combine(packageRoot, region);
+        }
+        internal static GameInstall InspectSelection(string folder)
+        {
+            try { return Inspect(folder); }
+            catch (SetupError e)
+            {
+                if (e.Code != "not_game") throw;
+                var nested = new List<GameInstall>();
+                foreach (string root in SteamClientRoots(folder))
+                {
+                    try
+                    {
+                        GameInstall game = Inspect(root);
+                        if (game.IsSteam) nested.Add(game);
+                    }
+                    catch (SetupError) { }
+                }
+                if (nested.Count == 1) return nested[0];
+                throw;
+            }
         }
         public static List<GameInstall> Discover()
         {
@@ -124,9 +160,15 @@ namespace CreditLedgerSetup
                             foreach (string name in uninstall.GetSubKeyNames())
                                 using (var entry = uninstall.OpenSubKey(name))
                                 {
-                                    if (entry == null || !Convert.ToString(entry.GetValue("DisplayName")).StartsWith("World of Tanks", StringComparison.OrdinalIgnoreCase)) continue;
-                                    string location = Convert.ToString(entry.GetValue("InstallLocation"));
-                                    if (!String.IsNullOrWhiteSpace(location)) candidates.Add(location.Trim('"'));
+                                    if (entry == null) continue;
+                                    bool steamApp = String.Equals(name, "Steam App 1407200", StringComparison.OrdinalIgnoreCase);
+                                    if (!steamApp && !Convert.ToString(entry.GetValue("DisplayName")).StartsWith("World of Tanks", StringComparison.OrdinalIgnoreCase)) continue;
+                                    string location = Convert.ToString(entry.GetValue("InstallLocation")).Trim().Trim('"');
+                                    if (!Path.IsPathRooted(location)) continue;
+                                    candidates.Add(location);
+                                    if (steamApp)
+                                        foreach (string root in SteamClientRoots(location))
+                                            candidates.Add(root);
                                 }
                         }
                     }
@@ -134,15 +176,58 @@ namespace CreditLedgerSetup
                     catch (UnauthorizedAccessException) { }
                     catch (IOException) { }
                 }
+            try
+            {
+                using (var key = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry32))
+                using (var steam = key.OpenSubKey(@"Software\Valve\Steam"))
+                {
+                    string steamPath = Convert.ToString(steam == null ? null : steam.GetValue("SteamPath"));
+                    foreach (string gameRoot in SteamGameRoots(steamPath))
+                        candidates.Add(gameRoot);
+                }
+            }
+            catch (System.Security.SecurityException) { }
+            catch (UnauthorizedAccessException) { }
+            catch (IOException) { }
             // Bounded conventional paths only: never scan whole drives or player data.
             foreach (DriveInfo drive in DriveInfo.GetDrives())
                 if (drive.DriveType == DriveType.Fixed && drive.IsReady)
+                {
                     foreach (string name in new[] { "World_of_Tanks", "World_of_Tanks_NA", "World_of_Tanks_EU", "World_of_Tanks_ASIA" })
                         candidates.Add(Path.Combine(drive.RootDirectory.FullName, "Games", name));
+                    candidates.Add(Path.Combine(drive.RootDirectory.FullName, @"SteamLibrary\steamapps\common\World of Tanks\na"));
+                    candidates.Add(Path.Combine(drive.RootDirectory.FullName, @"Program Files (x86)\Steam\steamapps\common\World of Tanks\na"));
+                }
+            return InspectCandidates(candidates);
+        }
+        internal static List<GameInstall> InspectCandidates(IEnumerable<string> candidates)
+        {
             var found = new List<GameInstall>();
             foreach (string candidate in candidates.OrderBy(x => x))
                 try { found.Add(Inspect(candidate)); } catch (Exception) { }
             return found.GroupBy(x => x.Root, StringComparer.OrdinalIgnoreCase).Select(x => x.First()).ToList();
+        }
+        internal static IEnumerable<string> SteamGameRoots(string steamPath)
+        {
+            if (String.IsNullOrWhiteSpace(steamPath)) yield break;
+            string root = Path.GetFullPath(steamPath.Trim('"').Replace('/', '\\'));
+            var libraries = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { root };
+            string folders = Path.Combine(root, "steamapps", "libraryfolders.vdf");
+            if (File.Exists(folders))
+            {
+                string text;
+                try { text = File.ReadAllText(folders); }
+                catch (IOException) { text = ""; }
+                catch (UnauthorizedAccessException) { text = ""; }
+                foreach (Match match in Regex.Matches(text, "\"(?:path|[0-9]+)\"\\s*\"([^\"]+)\""))
+                {
+                    string library = match.Groups[1].Value.Replace(@"\\", @"\").Replace('/', '\\');
+                    if (Path.IsPathRooted(library)) libraries.Add(Path.GetFullPath(library));
+                }
+            }
+            foreach (string library in libraries)
+                foreach (string client in SteamClientRoots(Path.Combine(library, @"steamapps\common\World of Tanks")))
+                    yield return client;
         }
         public static string Hash(byte[] data)
         { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant(); }

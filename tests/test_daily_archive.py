@@ -83,6 +83,42 @@ class DailyArchiveTests(unittest.TestCase):
         self.assertEqual(payload["goal"]["target"], 0)
         self.assertEqual(before, (self.config, self.ledger.to_dict(), self.wallet.data))
 
+    def test_calendar_exposes_signed_native_day_totals_including_today_across_resets(self):
+        self.config["account_history"]["NA:101"]["since_utc"] = "2026-10-20T13:00:00Z"
+        rows = (
+            result(1, "2026-10-20T12:00:00Z", gross=10000),
+            result(2, "2026-10-20T14:00:00Z", gross=45000),
+            result(3, "2026-10-19T12:00:00Z"),
+            result(4, "2026-10-18T12:00:00Z", gross=35000),
+            result(5, "2026-10-19T13:00:00Z", gross=999999, region="EU"),
+            result(6, "2026-10-20T14:10:00Z", status="pending"),
+        )
+        for row in rows:
+            self.ledger.upsert_result(row)
+        archive = self.archive()
+        today = archive["current_day"]
+        self.assertEqual((today["date"], today["key"], today["net_credits"],
+                          today["battle_count"], today["pending_battles"]),
+                         ("2026-10-20", CLOCK["cycle_start_utc"], -15000, 2, 1))
+        self.assertEqual([(day["date"], day["net_credits"]) for day in archive["days"]],
+                         [("2026-10-19", 65000), ("2026-10-18", 0)])
+        selected = self.query(day=today["key"])
+        self.assertTrue(selected["available"])
+        self.assertEqual(selected["summary"]["pending_battles"], 1)
+        self.assertEqual(selected["summary"]["net_credits"], -15000)
+        self.assertEqual([row["battle_id"] for row in selected["history"]], ["2", "1"])
+
+    def test_calendar_date_follows_server_cycle_even_if_local_boundary_was_yesterday(self):
+        clock = {"cycle_start_utc": "2026-10-20T00:00:00Z",
+                 "next_reset_utc": "2026-10-21T00:00:00Z", "server_now_utc": NOW}
+        self.ledger.upsert_result(result(1, "2026-10-19T14:00:00Z"))
+        archive = self.archive(server_clock=clock)
+        self.assertEqual(archive["current_day"]["date"], "2026-10-20")
+        self.assertEqual(archive["current_day"]["battle_count"], 0)
+        self.assertEqual((archive["days"][0]["date"], archive["days"][0]["label"]),
+                         ("2026-10-19", "18/10/2026"))
+        self.assertNotIn("current_day", self.archive(server_clock=None))
+
     def test_mode_and_tank_filters_use_exact_full_day_scopes_and_preserve_metadata(self):
         for row in (result(1, mode=1), result(2, mode=20), result(3, mode=20, tank="654"),
                     result(4, mode=43), result(5, mode=102), result(6, mode=None)):
@@ -163,6 +199,7 @@ class DailyArchiveTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in selected["external_rewards"]], ["3"])
         self.assertEqual(selected["history"][0]["rewards"][0]["name"], "Crisol")
         self.assertEqual(self.archive()["days"][0]["external_credits"], 50000)
+        self.assertEqual(self.archive()["days"][0]["external_reward_count"], 1)
 
     def test_receipt_only_day_is_available_and_unknown_queries_never_show_live_stats(self):
         self.wallet.upsert_receipt("NA", "101", receipt(1))
@@ -175,6 +212,16 @@ class DailyArchiveTests(unittest.TestCase):
             self.assertEqual(selection["history"], [])
             self.assertEqual(selection["summary"]["net_credits"], 0)
 
+    def test_current_day_keeps_receipt_activity_when_external_credits_cancel_out(self):
+        payout = receipt(1, amount=750000)
+        withdrawal = receipt(2, amount=-750000)
+        for item in (payout, withdrawal):
+            item["occurred_at"] = "2026-10-20T10:01:00Z"
+            self.wallet.upsert_receipt("NA", "101", item)
+        day = self.archive()["current_day"]
+        self.assertEqual((day["battle_count"], day["external_credits"], day["external_reward_count"]),
+                         (0, 0, 2))
+
     def test_metadata_day_bounds_require_exact_prior_native_offset(self):
         bounds = server_day_bounds(self.config, "NA", "101", NOW, CLOCK,
                                     "2026-10-19T10:00:00Z")
@@ -185,6 +232,12 @@ class DailyArchiveTests(unittest.TestCase):
             self.assertIsNone(server_day_bounds(self.config, "NA", "101", NOW, CLOCK, value))
         self.assertIsNone(server_day_bounds({}, "NA", "101", NOW, None,
                                              "2026-10-19T10:00:00Z"))
+        today = CLOCK["cycle_start_utc"]
+        self.assertEqual(server_day_bounds(self.config, "NA", "101", NOW, CLOCK, today,
+                                           include_current=True),
+                         {"start_utc": today, "end_utc": CLOCK["next_reset_utc"]})
+        self.assertIsNone(server_day_bounds(self.config, "NA", "101", NOW, None, today,
+                                             include_current=True))
 
     def test_later_battle_receipt_deduplicates_prior_day_extra_receipt(self):
         self.ledger.upsert_result(result(1))
